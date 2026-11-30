@@ -42,3 +42,11 @@
   #garden-guide { top: 8.25rem; max-width: calc(100% - 1.3rem); }
   #scene-targets .scene-target[data-kind="place"] { padding-inline: .45rem; }
 }
+
+/* Latest repair flow is chapter-local; original distribution task stays intact. */
+#repair-demo{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0;margin:0;border:0;background:#0a291a;overflow:hidden}
+#repair-demo iframe{width:100%;height:100%;border:0;display:block}
+#close-repair-demo{position:absolute;right:8px;top:8px;z-index:10;background:#0a291a;color:#fff0ac;border:1px solid #cfac8a;width:40px;height:40px;font-size:25px}
+.scene-target[hidden]{display:none}
+
+#close-repair-demo{background:transparent;border:0;text-shadow:1px 1px #050d0b}

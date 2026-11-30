@@ -1,0 +1,21 @@
+{
+  "normal_and_half_speed": [
+    {
+      "rate": 1,
+      "duration": 5.866667,
+      "elapsed": 5.939,
+      "frames": 176,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "rate": 0.5,
+      "duration": 5.866667,
+      "elapsed": 11.810699999928474,
+      "frames": 176,
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "console_errors": []
+}

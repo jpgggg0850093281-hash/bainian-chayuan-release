@@ -53,20 +53,28 @@ async function createScene() {
   const fieldActions = document.querySelector("#field-actions");
   const storageKey = "bainian-chapter-02";
 
-  function loadImage(source) {
+  function loadImage(source, prefix = "../../") {
     const image = new Image();
-    image.src = "../../" + source;
+    image.src = prefix + source;
     return image.decode().then(() => image);
   }
 
   let backdrop;
+  const wheelAtlas=await loadImage("assets/repair-integration/waterwheel-integrated/scene-patch-atlas.png", "");
+  const repairPipe=await loadImage("assets/repair-integration/scene-pipe-redesign/scene-pipe-grounded.png", "");
   let playerBase;
   let playerSheets;
+  let uncleBase;
+  let uncleTalk;
+  let uncleNod;
   try {
-    [backdrop, playerBase, playerSheets] = await Promise.all([
+    [backdrop, playerBase, playerSheets, uncleBase, uncleTalk, uncleNod] = await Promise.all([
       loadImage("assets/scene-sluice-wide-gate.png"),
       loadImage(playerArt.base),
-      Promise.all(Object.values(playerArt.sheets).map(loadImage)),
+      Promise.all(Object.values(playerArt.sheets).map(source => loadImage(source))),
+      loadImage("assets/uncle-ren/base.png", ""),
+      loadImage("assets/uncle-ren/talk.png", ""),
+      loadImage("assets/uncle-ren/nod.png", ""),
       loadImage("assets/game/scene-sluice.png"),
     ]);
   } catch {
@@ -74,7 +82,8 @@ async function createScene() {
     return;
   }
 
-  const actor = { x: .53, y: .77, facing: "front" };
+  const actor = { x: .46, y: .77, facing: "front" };
+  const uncle = { x: .55, y: .733 };
   let busy = false;
   let effect;
   let sceneProjection;
@@ -84,19 +93,17 @@ async function createScene() {
   let waterSummary = "";
 
   const places = [
-    { id: "uncle", label: "阿仁伯", x: .53, y: .60, stop: { x: .53, y: .747 } },
-    { id: "gauge", label: "水位刻尺", x: .67, y: .55, stop: { x: .67, y: .76 } },
-    { id: "leak", label: "水道漏水處", x: .765, y: .63, stop: { x: .75, y: .77 } },
-    { id: "gate", label: "水車水閘", x: .85, y: .52, stop: { x: .825, y: .75 } },
+    { id: "uncle", label: "阿仁伯", x: uncle.x, y: .54, stop: { x: .49, y: .765 } },
+    { id: "gate", label: "修水管", x: .795, y: .56, stop: { x: .825, y: .75 } },
   ];
   const tasks = {
-    intro: ["uncle", "去石路找阿仁伯，了解今年的旱況。"],
+    intro: ["uncle", "去石路找阿仁伯，了解水管漏水的情況。"],
     gauge: ["gauge", "到水位刻尺，找出今天的水線。"],
     quiz: ["uncle", "回阿仁伯身邊，回答他關於水位的問題。"],
     leak: ["leak", "到水道觀察，找出漏水的位置。"],
-    repair: ["gate", "到水車水閘，關水並修好漏水的接合處。"],
+    repair: ["gate", "到水管旁，關閘並修好漏水的接合處。"],
     divide: ["gate", "在水車水閘分水。下游至少三格，上坡至少兩格。"],
-    report: ["uncle", "帶著分水結果回去找阿仁伯。"],
+    report: ["uncle", "修管完成，回去告訴阿仁伯試水結果。"],
     done: [null, "乾日的水路已完成。"],
   };
 
@@ -122,6 +129,7 @@ async function createScene() {
     for (const action of actions) actionButton(action, controls);
     setPanelVisible(true);
     if (focus) panelSpeaker.focus();
+    if (paused) render();
   }
 
   function showQuest(focus = true) {
@@ -136,6 +144,7 @@ async function createScene() {
     guide.textContent = tasks[task][1];
     guide.hidden = !chapterPanel.hidden || task === "done";
     for (let i = 0; i < places.length; i += 1) {
+      markerButtons[i].hidden = places[i].id !== tasks[task][0];
       if (places[i].id === tasks[task][0]) markerButtons[i].setAttribute("aria-current", "step");
       else markerButtons[i].removeAttribute("aria-current");
     }
@@ -158,21 +167,8 @@ async function createScene() {
   }
 
   function showDrought() {
-    panel("阿仁伯", "雨只下在靠湖這頭，上坡的蓄水槽還是空的。去看水位以前，先讀讀這幾天的巡田記錄。", [
-      { label: "查看旱況資料卡", run: () => showField("茶園巡田記錄", "這是阿仁伯今天的巡田筆記。", () => {
-        const list = document.createElement("dl");
-        for (const [key, value] of [["上坡蓄水槽", "見底"], ["水道刻尺", "等青禾確認水線"], ["下游茶園", "仍需留水"]]) {
-          const row = document.createElement("div");
-          const name = document.createElement("dt");
-          const detail = document.createElement("dd");
-          name.textContent = key;
-          detail.textContent = value;
-          row.append(name, detail);
-          list.append(row);
-        }
-        fieldContent.append(list);
-        actionButton({ label: "收好筆記", run: () => finishField("gauge") }, fieldActions);
-      }) },
+    panel("阿仁伯", "水管接合處漏水了。先關閘，再換好墊片，最後開閘試水。", [
+      {label:"去修水管",run:()=>{advance("repair");showQuest();}},
     ]);
   }
 
@@ -223,17 +219,19 @@ async function createScene() {
   }
 
   function report() {
+    const firstAward = !saved;
+    saved = true;
     try {
       localStorage.setItem(storageKey, "done");
-      saved = true;
     } catch {
       waterSummary += "\n這台裝置目前無法儲存進度。";
     }
     updateCoins();
     advance("done");
-    panel("阿仁伯・第二章完成", waterSummary + "\n\n「水有留給下游，明早咱們再一起看水線。走，回茶寮教後生做茶。」", [
-      { label: "查看紀念幣", run: showCoinBook },
+    panel("阿仁伯・第二章完成", waterSummary + "\n\n「水管修好了，水就不會白白流掉。辛苦了！」", [
+      { label: "查看徽章", run: showCoinBook },
     ]);
+    if (firstAward) window.showBadgeAward(2);
   }
 
   function updateCoins() {
@@ -241,7 +239,8 @@ async function createScene() {
   }
 
   function showCoinBook() {
-    panel("紀念幣", saved ? "已收錄「守水人」。青禾修好了水閥，也讓兩端的茶園都分得到水。" : "完成分水並向阿仁伯回報，就能獲得「守水人」。");
+    panel("徽章", saved ? "已收錄「守水人」。青禾換好了墊片，也確認水管不再漏水。" : "完成修管並向阿仁伯回報，就能獲得「守水人」。",
+      saved ? [{label:"查看守水人徽章",run:()=>window.showBadgeAward(2)}] : []);
   }
 
   const interactions = {
@@ -259,6 +258,7 @@ async function createScene() {
   const markerButtons = places.map(place => {
     const marker = actionButton({ label: place.label, run: () => visitPlace(place) }, targets);
     marker.className = "scene-target";
+    marker.hidden = place.id !== tasks[task][0];
     marker.dataset.kind = "place";
     return marker;
   });
@@ -266,9 +266,10 @@ async function createScene() {
   document.querySelector("#close-chapter").addEventListener("click", () => {
     setPanelVisible(false);
     quest.focus();
+    if (paused) render();
   });
   quest.addEventListener("click", () => showQuest());
-  document.querySelector("#story-book").addEventListener("click", () => panel("第二章・乾日的水路", "坡上蓄水見底，青禾和阿仁伯要把漏水的水閘修好，讓上坡和下游都分得到水。"));
+  document.querySelector("#story-book").addEventListener("click", () => panel("第二章・乾日的水路", "旱日裡，水管接合處仍不斷漏水。青禾先關閉總閥，拆下螺栓、更換墊片，再對角鎖緊、開閘試水，最後向阿仁伯回報。"));
   document.querySelector("#coin-book").addEventListener("click", showCoinBook);
   new ResizeObserver(() => {
     const toolbar = document.querySelector(".scene-controls");
@@ -322,7 +323,19 @@ async function createScene() {
     valveFinish.hidden = phase !== "divide" || repair.upstream < 2 || repair.downstream < 3;
   }
 
+  const repairDemo=document.querySelector('#repair-demo');
+  const repairFrame=document.querySelector('#repair-demo-frame');
+  document.querySelector('#close-repair-demo').addEventListener('click',()=>repairDemo.close());
+  window.addEventListener('message',event=>{
+    if(event.origin!==location.origin || event.source!==repairFrame.contentWindow || event.data?.type!=='chapter02-repair-complete' || task!=='repair')return;
+    repairDemo.close();waterSummary="水管已換好墊片，四顆螺栓對角鎖緊，開閘試水後沒有漏水。";advance("report");showQuest();
+  });
+  repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
+    if(task==='repair'){
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=demo-final-v8-1';
+      if(!repairDemo.open)repairDemo.showModal();return;
+    }
     if (valve.open) return;
     updateValve();
     valve.showModal();
@@ -483,6 +496,9 @@ async function createScene() {
     // Interpolate the painted landscape during fractional camera moves.
     context.imageSmoothingEnabled = false;
     context.drawImage(backdrop, 0, 0, width, height);
+    context.drawImage(repairPipe,0,0,width,height);
+    // The integrated wheel patch shares the landscape's weather and lighting.
+    drawWater();
     context.drawImage(haze, 0, 0);
     context.globalCompositeOperation = "multiply";
     context.fillStyle = color(light.ambient);
@@ -515,68 +531,12 @@ async function createScene() {
     waterPaint.clip();
   }
 
-  function paintWaterFrame(tick) {
-    waterPaint.clearRect(0, 0, 480, 270);
-    const wheelFrame = Math.floor(tick / 6) % 6;
-    if (!wheelFrames[wheelFrame]) {
-      const tile = document.createElement("canvas");
-      tile.width = 31;
-      tile.height = 61;
-      const painter = tile.getContext("2d");
-      const pitch = Math.PI / 6;
-      for (let y = 0; y < 61; y += 1) {
-        for (let x = 0; x < 31; x += 1) {
-          const dx = (x - 27) / 25;
-          const dy = (y - 30) / 29;
-          const radius = Math.hypot(dx, dy);
-          if (radius > .89 || radius < .17 || (x > 27 && y > 29)) continue;
-          const angle = Math.atan2(dy, dx) + wheelFrame * pitch / 6;
-          const spoke = Math.abs(Math.sin(angle * 6)) * radius;
-          painter.fillStyle = spoke < .11 ? "#94552c" : spoke < .17 ? "#593219" :
-            y % 7 === 0 ? "#1b3236" : "#202525";
-          if (radius > .81) painter.fillStyle = (x + y) % 6 < 2 ? "#ad6a35" : "#784225";
-          painter.fillRect(x, y, 1, 1);
-        }
-      }
-      wheelFrames[wheelFrame] = tile;
-    }
-    waterPaint.drawImage(wheelFrames[wheelFrame], 424, 95);
-    const streams = [
-      { mask: 0, start: [419, 101], end: [421, 164], length: 60, speed: 4, count: 14, bar: [1, 5] },
-      { mask: 1, start: [392, 110], end: [392, 131], length: 21, speed: 3, count: 15, bar: [1, 4] },
-      { mask: 2, start: [367, 144], end: [441, 169], length: 74, speed: 2, count: 23, bar: [3, 1] },
-      { mask: 3, start: [424, 186], end: [481, 218], length: 57, speed: 1, count: 19, bar: [3, 1] }
-    ];
-    for (const stream of streams) {
-      waterPaint.save();
-      clipWater(waterMasks[stream.mask]);
-      for (let i = 0; i < stream.count; i += 1) {
-        const phase = (tick * stream.speed + i * 11) % stream.length;
-        const t = phase / stream.length;
-        const cross = i * 7 % 17 - 8;
-        const vertical = stream.mask < 2;
-        const x = Math.round(stream.start[0] + (stream.end[0] - stream.start[0]) * t + (vertical ? cross : 0));
-        const y = Math.round(stream.start[1] + (stream.end[1] - stream.start[1]) * t + (vertical ? 0 : cross));
-        waterPaint.fillStyle = phase < 4 || phase > stream.length - 5 ? "#87bed244" :
-          i % 3 ? "#b9e9f2aa" : "#eefbffcc";
-        waterPaint.fillRect(x, y, stream.bar[0], stream.bar[1]);
-      }
-      waterPaint.restore();
-    }
-    for (const [x, y, mask, phase] of [[419, 159, 2, 0], [433, 165, 2, 1], [440, 190, 3, 2]]) {
-      waterPaint.save();
-      clipWater(waterMasks[mask]);
-      const size = (Math.floor(tick / 2) + phase) % 3;
-      waterPaint.fillStyle = "#e1f9fb";
-      waterPaint.fillRect(x - size, y - size, 1, 1);
-      waterPaint.fillRect(x + size + 1, y - size + 1, 1, 1);
-      waterPaint.restore();
-    }
-  }
+  const naturalWater=createChapterTwoWaterMotion({backdrop,repairPipe,wheelAtlas,masks:waterMasks});
+  function paintWaterFrame(tick) { naturalWater.paint(waterPaint,tick/30); }
 
   let lastWaterTick = -1;
   function drawWater() {
-    const tick = Math.floor(elapsed * 6);
+    const tick = Math.floor(elapsed * 30);
     if (tick !== lastWaterTick) {
       paintWaterFrame(tick);
       lastWaterTick = tick;
@@ -614,6 +574,27 @@ async function createScene() {
     context.restore();
   }
 
+  function heroSpriteScale() {
+    return Math.max(1, Math.round(heroLayer.height * .17 / playerArt.height));
+  }
+
+  function drawUncle() {
+    const { a, d, e, f } = heroContext.getTransform();
+    const scale = heroSpriteScale();
+    const footX = Math.round(uncle.x * width * a + e);
+    const footY = Math.round(uncle.y * height * d + f);
+    let pose = uncleBase;
+    if (!chapterPanel.hidden) {
+      if (panelSpeaker.textContent === "阿仁伯") pose = uncleTalk;
+      if (panelSpeaker.textContent === "阿仁伯・第二章完成") pose = uncleNod;
+    }
+    heroContext.save();
+    heroContext.setTransform(scale, 0, 0, scale, footX, footY);
+    heroContext.imageSmoothingEnabled = false;
+    heroContext.drawImage(pose, -playerArt.anchor[0], -playerArt.anchor[1]);
+    heroContext.restore();
+  }
+
   function drawHero() {
     const x = width * actor.x;
     const y = height * actor.y;
@@ -633,7 +614,7 @@ async function createScene() {
     const seconds = (effect?.animationMs ?? 0) / 1000;
     const frame = walking ? Math.floor(seconds * playerArt.framesPerSecond) % playerArt.frameCount : playerArt.idleFrame;
     const transform = heroContext.getTransform();
-    const scale = Math.max(1, Math.round(heroLayer.height * .17 / playerArt.height));
+    const scale = heroSpriteScale();
     const footX = Math.round(x * transform.a + transform.e);
     const footY = Math.round(y * transform.d + transform.f);
     const bob = !sprite && walking ? 2 * (frame % 2) : 0;
@@ -756,7 +737,6 @@ async function createScene() {
     context.imageSmoothingEnabled = false;
     context.setTransform(zoom, 0, 0, zoom, originX, originY);
     drawLandscape();
-    drawWater();
     drawLighting();
     drawBirds();
     heroContext.setTransform(1, 0, 0, 1, 0, 0);
@@ -765,7 +745,13 @@ async function createScene() {
     const heroScaleY = heroLayer.height / viewportHeight;
     heroContext.setTransform(zoom * heroScaleX, 0, 0, zoom * heroScaleY,
       originX * heroScaleX, originY * heroScaleY);
-    drawHero();
+    if (actor.y < uncle.y) {
+      drawHero();
+      drawUncle();
+    } else {
+      drawUncle();
+      drawHero();
+    }
     drawButterflies();
     drawLeaves();
     drawForeground();
@@ -775,7 +761,7 @@ async function createScene() {
       const x = originX + point.x * width * zoom;
       const y = originY + point.y * height * zoom;
       const margin = 50 * viewportWidth / canvas.clientWidth;
-      button.hidden = x < margin || x > viewportWidth - margin || y < 22 || y > viewportHeight - 22;
+      button.hidden = point.id !== tasks[task][0] || x < margin || x > viewportWidth - margin || y < 22 || y > viewportHeight - 22;
       button.disabled = busy;
       button.style.left = (x / viewportWidth * 100) + "%";
       button.style.top = (y / viewportHeight * 100) + "%";
@@ -821,7 +807,7 @@ async function createScene() {
   }
 
   function closeupOpen() {
-    return Boolean(field.open || valve.open);
+    return Boolean(field.open || valve.open || repairDemo.open);
   }
 
   function scheduleFrame() {
@@ -910,6 +896,7 @@ async function createScene() {
   } catch {
     // The chapter can run without local storage.
   }
+  window.chapterTwoMotionReview={at(seconds){setPaused(true);elapsed=seconds;lastWaterTick=-1;render();return {waterPaths:naturalWater.paths,wheelSeconds:naturalWater.wheelSeconds,projection:sceneProjection,world:[width,height]};}};
   updateCoins();
   advance("intro");
   resize();

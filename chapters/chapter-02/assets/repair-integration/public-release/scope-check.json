@@ -1,0 +1,23 @@
+{
+  "chapter_02_only": true,
+  "chapter_01_and_shared_diff_empty": true,
+  "main_before": "f6a46e86d65c6703dcdc7e8b9f3341b5d4e68226",
+  "runtime_files": 47,
+  "runtime_MB": 7.87,
+  "complete_flow_checkpoints": 29,
+  "badge_layouts": [
+    [
+      390,
+      844
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "badge_export_normal_half_speed": true
+}

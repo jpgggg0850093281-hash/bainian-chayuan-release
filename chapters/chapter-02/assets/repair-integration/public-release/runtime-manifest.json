@@ -1,0 +1,237 @@
+[
+  {
+    "path": "chapters/chapter-02/assets/badges/badge-award.css",
+    "bytes": 3600,
+    "sha256": "2f9e8b7b24751f1e928e2715ca78edc898d878ed78590cd3c2df46f6cd3d77de"
+  },
+  {
+    "path": "chapters/chapter-02/assets/badges/badge-award.js",
+    "bytes": 9374,
+    "sha256": "7a7ecc312c86370054ef6db7abaf4413acb649c5d8e97e24c14d62a6877d7abd"
+  },
+  {
+    "path": "chapters/chapter-02/assets/badges/badges.js",
+    "bytes": 540,
+    "sha256": "3a84c4a685755397602d5ba1d14999c811e9282474364a51b547e90882bf3535"
+  },
+  {
+    "path": "chapters/chapter-02/assets/badges/ch02-water-keeper/front.png",
+    "bytes": 59967,
+    "sha256": "fd5d0f46931686ac937d022d1be64666c602bed20080007c3b2df9608b1532fc"
+  },
+  {
+    "path": "chapters/chapter-02/assets/badges/ch02-water-keeper/preview.mp4",
+    "bytes": 63245,
+    "sha256": "aefcb09108ea581520ca9be13a7a3bd5899b5df4897759549a87df76de225fcd"
+  },
+  {
+    "path": "chapters/chapter-02/assets/badges/ch02-water-keeper/sprite.png",
+    "bytes": 322963,
+    "sha256": "bb890abc1cb2beda4164f51e525016df150f737855777208748c3b7d6e18953a"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/front-flange-plain-review/bolt-angles.png",
+    "bytes": 13680,
+    "sha256": "63afdb6b93a4b4a4ee1e61956cea9f6d6fd83be27f5889484d2d7ff7fce146a5"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/front-flange-plain-review/front-flange-plain.png",
+    "bytes": 15431,
+    "sha256": "efad6b9cfc0dd418503ce87f1b320693e209c9118943a27524148e2e86c573b3"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/front-flange-plain-review/locking.json",
+    "bytes": 51520,
+    "sha256": "435f0d09068e75edeb88b7184f6225c011a9bcb6ccd880adf3eed939cb305c6b"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/front-flange-plain-review/plain-base.png",
+    "bytes": 18157,
+    "sha256": "24c2cce90b596522917696205e5457bdbb5296eba816bd169362f61e67b7e5a6"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/side-pry-gasket-scale-review/frame-0.png",
+    "bytes": 20875,
+    "sha256": "488dc4e36f1991abef8a8c537b0a60327c2e29cfa66af9d2f4dffa5dfbacc373"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/side-pry-gasket-scale-review/frame-7.png",
+    "bytes": 21218,
+    "sha256": "dfba648c9f6872784d29cad005dd5bf7912278cfb18649ed5a36f7727156af2e"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/side-pry-gasket-scale-review/left-pipe.png",
+    "bytes": 13833,
+    "sha256": "8bcd8136b5a0b0ea8639e9cfebcd659fbd5cfe60999f3357810764275d458c1a"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/side-pry-gasket-scale-review/new-gasket-edge-thick.png",
+    "bytes": 136,
+    "sha256": "ece75228d85dfec040f2b3a5ab5fe79df8e3f7cfc1763ea13665ec5d3db8ac37"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/side-pry-gasket-scale-review/old-gasket-edge-thick.png",
+    "bytes": 189,
+    "sha256": "072db0d8560fbc9603734bb844e4664d6b833446900cd11f0d25f8782b221cdc"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/side-pry-gasket-scale-review/prybar-angles-wide.png",
+    "bytes": 78713,
+    "sha256": "38036433752836f9ed5b46fa004384be7bad7ea2a907d6fc7dccc51c4dc2aa4b"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/side-pry-gasket-scale-review/right-pipe.png",
+    "bytes": 13922,
+    "sha256": "17dd9f6b2c944748691aee80298b3574c3bc309921f19faa17b9fef20524005a"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/drop.png",
+    "bytes": 208,
+    "sha256": "3e6a3e48577ecc1b9d071f5fca76cf809ee3807a07f378fad166a08cc6bf6780"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/jet-12.png",
+    "bytes": 16561,
+    "sha256": "7ffb861bb8866692c991e1ab606eaca87d81d07dbc5814d5ba7d2a7c0bb00292"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/jet-flow-105.png",
+    "bytes": 62542,
+    "sha256": "1d4a2263f308e7f9a820a4a059b174893a4382d297b54e9a52a875666515d65e"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/puddle.png",
+    "bytes": 2983,
+    "sha256": "fa5d25d76a4c7edcad025b923f2ef6e87c471fdbde8c6a219e504f6b18c9c108"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/ripple-12.png",
+    "bytes": 607,
+    "sha256": "236c4d91b8235457d7fb9e76bcbee4dae1d9c27056f14649e19a52f62943ea5d"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/splash-12.png",
+    "bytes": 9685,
+    "sha256": "a3b0923e6f5b5df8c2654aecd701372b07bd26592bbaf6c1db97089f0a64df2d"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/splash-quantity-105.png",
+    "bytes": 40170,
+    "sha256": "b7a6eb7f55d0b2f3f3dda52bbe902b956a869fe8529d13b8986b8e64902cb9e3"
+  },
+  {
+    "path": "chapters/chapter-02/assets/closeup/water-clean-sides-review/timeline.json",
+    "bytes": 47148,
+    "sha256": "2bb5f2857b1f2fb366e8b3cc4a4f1c774f1adcd03deb96427fa9223562b01541"
+  },
+  {
+    "path": "chapters/chapter-02/assets/hands/front-flange-clearance-review/both-hand-poses.png",
+    "bytes": 282077,
+    "sha256": "f97af9078f80c7e710c6049d3b8aeb3a5d5be5c06e0db40e7e1c09044b4a8974"
+  },
+  {
+    "path": "chapters/chapter-02/assets/repair-integration/flange-specks-cleanup/wide-sideview-supported-clean.png",
+    "bytes": 275764,
+    "sha256": "20b741f4f1f820c20c0580562cec8ae94014589d55fc377a59fbef2cfd2f8785"
+  },
+  {
+    "path": "chapters/chapter-02/assets/repair-integration/scene-pipe-redesign/scene-pipe-grounded.png",
+    "bytes": 14534,
+    "sha256": "5e6f6647a4a8728df572cfcc4240de4c9ffb6f839ed9ebcc73980bfa45d97b0f"
+  },
+  {
+    "path": "chapters/chapter-02/assets/repair-integration/waterwheel-integrated/scene-patch-atlas.png",
+    "bytes": 584815,
+    "sha256": "c763d232306f9ef91a1ac5ae693d211ab03802f08a2e3e10280cba707cf36875"
+  },
+  {
+    "path": "chapters/chapter-02/assets/uncle-ren/base.png",
+    "bytes": 1289,
+    "sha256": "7761586ead92a14c3a39a63b06cdadd2a865e84057def569c9eaab5a976ceb06"
+  },
+  {
+    "path": "chapters/chapter-02/assets/uncle-ren/nod.png",
+    "bytes": 1318,
+    "sha256": "3ef79d97a06824e0a2f377ca7b268da5c3d12eb06b221e6eff5c1736c6cc9db0"
+  },
+  {
+    "path": "chapters/chapter-02/assets/uncle-ren/talk.png",
+    "bytes": 1382,
+    "sha256": "1a811a52f673d58873585b10e911279b561f8e186b8036f32ebca43f128b7dc1"
+  },
+  {
+    "path": "chapters/chapter-02/assets/wheel-v8-clean-edge-review/player.js",
+    "bytes": 1931,
+    "sha256": "8c2ede465db0ff652f95caccf45f8e167ba52d0c962d9c6e24c05155ad7da102"
+  },
+  {
+    "path": "chapters/chapter-02/assets/wheel-v8-clean-edge-review/wheel-v8-clean-edges-open.mp4",
+    "bytes": 2887367,
+    "sha256": "00a96c9ca278473e84ca5459418ae4b1ac253a3b29c0b3b58a594318ece3f054"
+  },
+  {
+    "path": "chapters/chapter-02/assets/wheel-v8-clean-edge-review/wheel-v8-clean-edges.mp4",
+    "bytes": 2844352,
+    "sha256": "00d930fc48fa38b5a63d38c193630437a0f5c8ca1cdde05f04df353afe7f7ceb"
+  },
+  {
+    "path": "chapters/chapter-02/chapter-water-motion.js",
+    "bytes": 3121,
+    "sha256": "328633d5082a9ea9e838c2fe080baf6c48b2fb066b45cd4c9e1d5e9ac55a5470"
+  },
+  {
+    "path": "chapters/chapter-02/chapter.css",
+    "bytes": 2036,
+    "sha256": "f8e2ba1c5976adc3cb7044067b7721b1ffcbb265c1d84e5273d3f003c056f0af"
+  },
+  {
+    "path": "chapters/chapter-02/chapter.js",
+    "bytes": 39207,
+    "sha256": "958b991fe6f6be03d3d429d5f0be364120a9ae4c062bffa4f433fab7df064dec"
+  },
+  {
+    "path": "chapters/chapter-02/index.html",
+    "bytes": 5632,
+    "sha256": "b3ab095a8b98ff3bc9f7511562dd41967d56e414ffabdcaa528b737ac5572885"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/prototype.css",
+    "bytes": 9888,
+    "sha256": "63a60f877b2e383d4635e22eb58445a697f8865ed24543b07a81e20bb7a254bd"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/repair-backdrop.js",
+    "bytes": 3755,
+    "sha256": "bbb360d19fc538e3fa4f26e35b46cbb6589ade9fed4c83aaedc4ac6b099e1ef3"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/repair-bolts.js",
+    "bytes": 6931,
+    "sha256": "e75f47d62aef08d1fdad47b99dca15b5bd95bbafbfb6dcb0233496fb16ecde10"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/repair-flow.js",
+    "bytes": 4012,
+    "sha256": "f60198496af69b2d9012061b44a6ccb83ab72987f7800912ddd8d212e0df1a3a"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/repair-gasket.js",
+    "bytes": 5755,
+    "sha256": "2acae815e27e89b5355277114f3941270ed23c6cda0bd41bafae90627f60cf67"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/repair-layout.js",
+    "bytes": 1193,
+    "sha256": "b2c574aa9a2d576f295c0e0c39d927df6a2cfffa727a0132174303eef924d2a4"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/repair-water.js",
+    "bytes": 5431,
+    "sha256": "af164392a46d9823c306bb1b6e483ccca1997067fd4f4d43d19b816573faa91b"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/repair.html",
+    "bytes": 5201,
+    "sha256": "90ed6dc5e509fac4d345464607093a0cc96937aa8d807afd842114a96c334745"
+  }
+]
