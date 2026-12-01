@@ -126,6 +126,7 @@ async function createScene() {
   function panel(speaker, line, actions = [], focus = true) {
     const isQuiz=speaker.startsWith('阿仁伯・守水小問答');
     chapterPanel.classList.toggle('irrigation-quiz',isQuiz);
+    chapterPanel.classList.remove('quiz-invitation');
     document.querySelector('#quiz-host').hidden=!isQuiz;
     chapterPanel.classList.toggle('chapter-ending',speaker==='第二章完成・守水人');
     panelSpeaker.textContent = speaker;
@@ -240,7 +241,21 @@ async function createScene() {
 
   function report() {
     if(task!=="report")return;
-    if(!irrigationQuizActive){irrigationQuizActive=true;irrigationQuiz=new window.ChapterTwoIrrigationQuiz();}
+    if(!irrigationQuizActive){
+      panel('阿仁伯','水管修好了，那我就來出幾個問題考考你，看看你有沒有真的學會。\n準備好了嗎？',[
+        {label:'準備好了',run:()=>{
+          if(task!=="report"||irrigationQuizActive)return;
+          irrigationQuizActive=true;irrigationQuiz=new window.ChapterTwoIrrigationQuiz();
+          showIrrigationQuestion();
+        }},
+      ]);
+      chapterPanel.classList.add('quiz-invitation');
+      const [invitation,promptText]=panelLine.textContent.split('\n');
+      const prompt=document.createElement('span');
+      prompt.className='quiz-invitation-prompt';prompt.textContent=promptText;
+      panelLine.replaceChildren(document.createTextNode(invitation+'\n'),prompt);
+      return;
+    }
     showIrrigationQuestion();
   }
 
