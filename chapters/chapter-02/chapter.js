@@ -90,7 +90,7 @@ async function createScene() {
   let suppressRoadClickUntil = 0;
   let task = "intro";
   let saved = false;
-  let irrigationQuizActive=false,irrigationQuizIndex=0,quizAwardTimer;
+  let irrigationQuizActive=false,irrigationQuizIndex=0;
   const irrigationQuestions=[
     {question:"灌溉時發現水管接縫漏水，應該先做什麼？",choices:[
       {text:"先關閘止水，再修好接縫",correct:true,feedback:"答對了！先止水再修漏，水才不會一直白白流掉。"},
@@ -239,7 +239,7 @@ async function createScene() {
   }
 
   function restartChapter() {
-    clearTimeout(quizAwardTimer);irrigationQuizActive=false;irrigationQuizIndex=0;
+    irrigationQuizActive=false;irrigationQuizIndex=0;
     repairFrame.removeAttribute('src');
     waterSummary = "";
     actor.x = .46; actor.y = .77; actor.facing = "front"; viewCenter = .51;
@@ -261,9 +261,8 @@ async function createScene() {
       if(index===0){
         panel('阿仁伯・守水小問答（1／2）',choice.feedback,[{label:'下一題',run:()=>{irrigationQuizIndex=1;showIrrigationQuestion();}}]);
       }else{
-        const award=()=>{clearTimeout(quizAwardTimer);finishReport();};
+        const award=()=>finishReport();
         panel('阿仁伯・守水小問答（2／2）',choice.feedback+"\n\n兩題都答對了，準備收下「守水人」紀念幣！",[{label:'領取紀念幣',run:award}]);
-        quizAwardTimer=setTimeout(award,2000);
       }
     }})));
     chapterPanel.dataset.quizQuestion=String(index+1);delete chapterPanel.dataset.quizFeedback;
@@ -378,12 +377,12 @@ async function createScene() {
   document.querySelector('#close-repair-demo').addEventListener('click',()=>repairDemo.close());
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin || event.source!==repairFrame.contentWindow || event.data?.type!=='chapter02-repair-complete' || task!=='repair')return;
-    repairDemo.close();waterSummary="水管已換好墊片，四顆螺栓對角鎖緊，開閘試水後沒有漏水。";advance("report");setPanelVisible(false);visitPlace(places.find(place=>place.id==='uncle'));
+    repairDemo.close();waterSummary="水管已換好墊片，四顆螺栓對角鎖緊，開閘試水後沒有漏水。";advance("report");showQuest();
   });
   repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
     if(task==='repair'){
-      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=width-only-gate-quiz-7';
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=manual-steps-9';
       if(!repairDemo.open)repairDemo.showModal();return;
     }
     if (valve.open) return;
