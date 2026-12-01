@@ -53,12 +53,13 @@
     else if(t<5.3){phase=6;gap=3*(1-ease((t-4.85)/.45));joint(gap,'new');}
     else if(t<5.7){phase=7;const p=ease((t-5.3)/.4);ctx.save();ctx.globalAlpha=1-p;joint(0,'new');ctx.restore();ctx.save();ctx.globalAlpha=p;bareFront();ctx.restore();}
     else {phase=7;const p=ease((t-5.7)/.35);bareFront();ctx.save();ctx.globalAlpha=p;ctx.drawImage(images.ready,0,0);ctx.restore();}
-    ctx.restore();labels.forEach(b=>{b.hidden=t<6.05;});
-    document.querySelector('#popup-title').textContent=captions[phase][0];
-    document.querySelector('#popup-description').textContent=captions[phase][1];
-    footer.querySelector('span').textContent=t>=6.05?'準備鎖緊':'修理中';
-    canvas.setAttribute('aria-label',captions[phase].join('：'));
-    stage.dataset.phase=phase;stage.dataset.time=t.toFixed(3);
+    ctx.restore();labels.forEach(b=>{if(b.hidden!==(t<6.05))b.hidden=t<6.05;});
+    const title=document.querySelector('#popup-title'),description=document.querySelector('#popup-description'),foot=footer.querySelector('span');
+    if(title.textContent!==captions[phase][0])title.textContent=captions[phase][0];
+    if(description.textContent!==captions[phase][1])description.textContent=captions[phase][1];
+    const footerText=t>=6.05?'準備鎖緊':'修理中';if(foot.textContent!==footerText)foot.textContent=footerText;
+    const label=captions[phase].join('：');if(canvas.getAttribute('aria-label')!==label)canvas.setAttribute('aria-label',label);
+    if(stage.dataset.phase!==String(phase))stage.dataset.phase=phase;stage.dataset.time=t.toFixed(3);
     return {time:t,phase,gap_native:gap,gasket_drop:drop,tool_angle:tool,tool_held:t>=2.15&&t<4.55,tool_visible:tool!==null,side_has_bolts:false};
   }
   function pause(){cancelAnimationFrame(request);request=0;}
@@ -67,6 +68,6 @@
   const files={left:'left-pipe.png',right:'right-pipe.png',old:'old-gasket-edge-thick.png',new:'new-gasket-edge-thick.png',bar:'prybar-angles-wide.png',front:'frame-0.png',ready:'frame-7.png'};
   Promise.all(Object.entries(files).map(async([key,file])=>{const im=new Image();im.src=root+file;await im.decode();return [key,im];})).then(entries=>{
     images=Object.fromEntries(entries);window.gasketMotion={renderAt,pause,play,duration,canvas};
-    document.documentElement.dataset.ready='true';pause();stage.hidden=true;window.gasketMotion.stage=stage;window.gasketMotion.hideLabels=()=>labels.forEach(b=>b.hidden=true);
+    document.documentElement.dataset.ready='true';pause();stage.hidden=true;window.gasketMotion.stage=stage;window.gasketMotion.hideLabels=()=>labels.forEach(b=>{if(!b.hidden)b.hidden=true;});
   }).catch(()=>{document.querySelector('#popup-description').textContent='動畫素材載入失敗，請重新整理。';});
 })();

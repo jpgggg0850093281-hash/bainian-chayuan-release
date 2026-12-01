@@ -62,14 +62,14 @@
     if (bolt !== plan.order[complete.length]) return;
     busy = true; active = bolt; update();
     description.textContent = `正在${mode === "remove" ? "擰下" : "鎖緊"}第 ${bolt} 顆螺栓…`;
-    const token = ++generation; let start;
+    const token = ++generation; let start,lastDrawn=-1;
     const sourceFrames = plan.frames_by_bolt[String(bolt)];
     const frames = mode === "remove" ? [...sourceFrames].reverse() : sourceFrames;
     function tick(time) {
       if (token !== generation) return;
       start ??= time;
       const index = Math.floor((time - start) / 1000 * plan.fps);
-      if (index < frames.length) { draw(frames[index]); requestAnimationFrame(tick); return; }
+      if (index < frames.length) { if(index!==lastDrawn){draw(frames[index]);lastDrawn=index;} requestAnimationFrame(tick); return; }
       complete.push(bolt); active = null; busy = false; draw(); update();
       if (complete.length < 4) {
         description.textContent = `第 ${bolt} 顆已完成，接著點第 ${plan.order[complete.length]} 顆。`;
