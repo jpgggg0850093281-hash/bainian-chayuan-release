@@ -171,18 +171,23 @@
   },
   {
     "path": "chapters/chapter-02/chapter.css",
-    "bytes": 3166,
-    "sha256": "49fef701538d51774e7cd6282dc0f7e9dee78345211192736caf27b0c39a22fe"
+    "bytes": 3105,
+    "sha256": "728725e473093f46364e7d037ecc5734a8c0b8dd9aae075d20d73750aa9b6499"
   },
   {
     "path": "chapters/chapter-02/chapter.js",
-    "bytes": 42332,
-    "sha256": "f0542aa7a252c5da1b326f97054267b1e8fb3fa2f73ee3c382c97e2574e14117"
+    "bytes": 41373,
+    "sha256": "23ef09a5e74bfb86c06f64e6410c213ee47a70e253df67a0c1bed0bdcbf05754"
   },
   {
     "path": "chapters/chapter-02/index.html",
-    "bytes": 5630,
-    "sha256": "bd64b2d7b3d6655195a9d193244e81520fd0fcb5891e656669ff2079c2e553d6"
+    "bytes": 5695,
+    "sha256": "3f702a2355bca68c8624ece3f834e27b8b5e32995cdef03e1b6c42a544d194f5"
+  },
+  {
+    "path": "chapters/chapter-02/toolbar.css",
+    "bytes": 640,
+    "sha256": "5f86f1a909080baa80811726f0e497967ac228fdb676b6efc32c15ca6f7bb74d"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/completion.css",
@@ -206,8 +211,8 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-flow.js",
-    "bytes": 5170,
-    "sha256": "7ee27be2f1d933828aae2ef3d60b15d4b8bef222446a05474d4a9185b634fde2"
+    "bytes": 5117,
+    "sha256": "cc88d5b81973491de53d9d58bba74072017359186619f67fbd66832436b206e4"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-gasket.js",
@@ -226,8 +231,8 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair.html",
-    "bytes": 5436,
-    "sha256": "83821fcfdec100a41780c8508926d7de2c9a068ec441b843da746424cac165bb"
+    "bytes": 5369,
+    "sha256": "ba684bb88230e6f11d7ea9d17bc9e1189e937aa3a6c6b103c0835fb7f5e7d95c"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/wider-view.css",
