@@ -1,13 +1,13 @@
 [
   {
     "path": "chapters/chapter-02/assets/badges/badge-award.css",
-    "bytes": 3600,
-    "sha256": "2f9e8b7b24751f1e928e2715ca78edc898d878ed78590cd3c2df46f6cd3d77de"
+    "bytes": 4375,
+    "sha256": "2722e31ea153b3b5a1b1ebe1b23df9b1061a091d45db8c5e52e90453792d4896"
   },
   {
     "path": "chapters/chapter-02/assets/badges/badge-award.js",
-    "bytes": 9374,
-    "sha256": "7a7ecc312c86370054ef6db7abaf4413acb649c5d8e97e24c14d62a6877d7abd"
+    "bytes": 9861,
+    "sha256": "a8895ff48bb42b6112b734a326433d77e62312d4fb5e460a66d7fa10719d3cd4"
   },
   {
     "path": "chapters/chapter-02/assets/badges/badges.js",
@@ -191,8 +191,8 @@
   },
   {
     "path": "chapters/chapter-02/index.html",
-    "bytes": 5632,
-    "sha256": "b3ab095a8b98ff3bc9f7511562dd41967d56e414ffabdcaa528b737ac5572885"
+    "bytes": 5642,
+    "sha256": "af7ab09f1044be286bbcf830e082c237155d8541e102503e3630ca1c29a40a05"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/prototype.css",

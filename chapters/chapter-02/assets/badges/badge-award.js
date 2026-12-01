@@ -2,6 +2,8 @@
   "use strict";
   const root = new URL("../../", document.currentScript.src);
   const queue = [];
+  const waterScenery = new Image();
+  waterScenery.src = new URL("assets/repair-integration/flange-specks-cleanup/wide-sideview-supported-clean.png", root).href;
   const chapterNumbers = "一二三四五六七";
   const timing = { open: 250, fly: 720, spin: 1100, settle: 260, close: 230 };
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -16,7 +18,7 @@
       <section class="badge-award__card">
         <h2 id="badge-award-title">獲得紀念幣</h2>
         <p class="badge-award__subtitle"></p>
-        <div class="badge-award__space" aria-hidden="true"><canvas class="badge-award__scene" width="480" height="270"></canvas><i></i><i></i><i></i><i></i><div class="badge-award__glow"></div></div>
+        <div class="badge-award__space" aria-hidden="true"><canvas class="badge-award__scene" width="480" height="270"></canvas><div class="badge-award__halo"></div><i></i><i></i><i></i><i></i><div class="badge-award__glow"></div><div class="badge-award__shadow"></div></div>
         <div class="badge-award__details" aria-live="polite">
           <p class="badge-award__chapter"></p>
           <p class="badge-award__name"></p>
@@ -81,8 +83,13 @@
     const scenery = view.querySelector(".badge-award__scene");
     const sceneryCtx = scenery.getContext("2d");
     sceneryCtx.imageSmoothingEnabled = false;
-    const scene = document.querySelector("#scene");
-    if (scene?.width) sceneryCtx.drawImage(scene, 0, 0, scenery.width, scenery.height);
+    const paintScenery = () => {
+      sceneryCtx.clearRect(0, 0, scenery.width, scenery.height);
+      sceneryCtx.drawImage(waterScenery, 0, 0, scenery.width, scenery.height);
+      scenery.dataset.theme = "water-pipe";
+    };
+    if (waterScenery.complete && waterScenery.naturalWidth) paintScenery();
+    else waterScenery.addEventListener("load", paintScenery, { once: true });
     view.querySelector(".badge-award__chapter").textContent =
       `第${chapterNumbers[badge.chapter - 1]}章・${badge.chapterTitle}`;
     name.textContent = badge.name;
