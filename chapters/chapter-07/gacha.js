@@ -20,6 +20,7 @@
   const action = get("action");
   const handle = get("handle");
   const coinSlot = get("coin-slot");
+  const capsuleOpen = get("capsule-open");
   const announcement = get("announcement");
   const award = get("award");
   const params = new URLSearchParams(location.search);
@@ -124,11 +125,15 @@
       button.style.setProperty("--target-top", `${y / H * 100}%`);
       button.style.setProperty("--target-width", `${Math.max(48, Math.round(size * pixels))}px`);
     }
+    capsuleOpen.style.left = `${(CX + 26 - sceneLeft()) / sceneWidth * 100}%`;
+    capsuleOpen.style.top = `${(capsuleY() - 101) / H * 100}%`;
   }
+
+  const promptOpacity = time => reduced.matches ? 1 : (time % .72 < .43 ? 1 : .08);
 
   function promptAt(x, y, rx, ry, time) {
     // Clear on/off cue at 1.4 flashes per second. Reduced motion stays lit.
-    const pulse = reduced.matches ? 1 : (time % .72 < .43 ? 1 : .08);
+    const pulse = promptOpacity(time);
     ctx.save();
     // Reference uses a tight bright rectangular outline with a broad yellow halo.
     // All layers retain the same fixed target bounds as brightness changes.
@@ -416,6 +421,7 @@
     action.onclick = next ?? null;
     handle.hidden = phase !== "handle";
     coinSlot.hidden = phase !== "coin-ready";
+    capsuleOpen.hidden = phase !== "capsule";
   }
 
   function hold(draw) {
@@ -630,13 +636,27 @@
     };
     animate(duration, draw, () => {
       phase = "capsule";
-      hold(() => draw(1));
+      const start = performance.now();
+      hold(() => {
+        draw(1);
+        capsuleOpen.style.opacity = promptOpacity((performance.now() - start) / 1000);
+      });
       show("扭蛋已經掉出來了", "點一下打開", openCapsule);
+      positionTargets();
+      if (!reduced.matches) {
+        const blink = () => {
+          if (phase !== "capsule") return;
+          render();
+          requestAnimationFrame(blink);
+        };
+        requestAnimationFrame(blink);
+      }
       action.focus({ preventScroll: true });
     });
   }
 
   function openCapsule() {
+    if (phase !== "capsule") return;
     phase = "opening";
     show("打開扭蛋", "略過動畫", () => skip?.());
     animate(1650, p => {
@@ -706,6 +726,7 @@
   for (const dialog of [announcement, award]) dialog.addEventListener("cancel", event => event.preventDefault());
   canvas.addEventListener("click", () => phase === "capsule" ? openCapsule() : skip?.());
   handle.addEventListener("click", turn);
+  capsuleOpen.addEventListener("click", openCapsule);
   coinSlot.addEventListener("click", () => {
     prepareAudio();
     insert();

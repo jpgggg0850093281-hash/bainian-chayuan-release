@@ -91,6 +91,28 @@ button {
 
 button:focus-visible, a:focus-visible { outline: 2px solid #ffe6a8; outline-offset: 3px; }
 button:disabled { color: #c5ae86; background: #243029; cursor: default; }
+#capsule-open {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: #ffe600;
+  font-size: 22px;
+  text-shadow: 0 0 6px #ffeb3b, 0 0 15px #ffd000;
+}
+.click-arrow {
+  width: 21px;
+  height: 28px;
+  background: #ffe600;
+  clip-path: polygon(33% 0, 67% 0, 67% 57%, 100% 57%, 100% 65%,
+    85% 65%, 85% 75%, 70% 75%, 70% 85%, 57% 85%, 57% 100%,
+    43% 100%, 43% 85%, 30% 85%, 30% 75%, 15% 75%, 15% 65%, 0 65%, 0 57%, 33% 57%);
+  filter: drop-shadow(0 0 6px #ffe600);
+}
 #handle, #coin-slot {
   position: absolute;
   left: 50%;
