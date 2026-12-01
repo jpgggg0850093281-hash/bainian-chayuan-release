@@ -59,3 +59,45 @@
 .chapter-panel.chapter-ending .chapter-actions button{box-sizing:border-box;max-width:100%;flex:0 1 auto}
 /* Toolbar uses the same shared layout as Chapter 1. */
 @media(max-height:450px){.chapter-panel.irrigation-quiz .chapter-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.chapter-panel.irrigation-quiz .chapter-actions button{font-size:14px;padding:6px}.chapter-panel.irrigation-quiz .chapter-actions button:only-child{grid-column:1/-1}}
+
+/* Approved quiz portrait and speech bubble, now part of the playable chapter. */
+.chapter-dialog-content{display:contents}
+#chapter-panel[hidden],#quiz-host[hidden],#quiz-speech[hidden]{display:none!important}
+#chapter-panel.irrigation-quiz{display:grid;grid-template-columns:180px minmax(0,1fr);width:min(880px,calc(100% - 32px));max-height:calc(100svh - var(--toolbar-height,3rem) - var(--toolbar-bottom) - 2rem);height:auto;min-height:min(328px,calc(100svh - var(--toolbar-height,3rem) - var(--toolbar-bottom) - 2rem));grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden}
+.quiz-host{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;padding-bottom:8px;min-width:0;min-height:0}
+.quiz-host img{display:block;flex:0 0 auto;width:128px;height:192px;image-rendering:pixelated}
+.quiz-speech{position:relative;flex:0 1 108px;min-height:44px;width:160px;height:108px;padding:8px;border:2px solid #cfac8a;border-radius:8px;background:#0a291a;font-size:18px;line-height:22px}
+.quiz-speech::before{content:"";position:absolute;left:38px;bottom:-14px;border-top:14px solid #cfac8a;border-right:14px solid transparent}
+.quiz-speech::after{content:"";position:absolute;left:40px;bottom:-10px;border-top:12px solid #0a291a;border-right:10px solid transparent}
+#quiz-speech-copy{height:100%;overflow-y:auto;scrollbar-width:thin;white-space:pre-line;overflow-wrap:anywhere}
+.irrigation-quiz .chapter-dialog-content{display:block;position:relative;padding:24px 24px 24px 0;min-width:0;min-height:0;overflow-y:auto}
+.irrigation-quiz .chapter-dialog-content header{display:block;height:26px;padding-right:160px}
+.irrigation-quiz #chapter-speaker{font-size:22px;line-height:26px;white-space:nowrap}
+.irrigation-quiz #close-chapter{position:absolute;right:24px;top:14px;width:54px;height:54px}
+.irrigation-quiz #chapter-line{font-size:22px;line-height:26px;letter-spacing:0;margin:16px 0 8px}
+#chapter-panel.irrigation-quiz .chapter-actions{grid-template-columns:minmax(0,1fr);gap:10px}
+#chapter-panel.irrigation-quiz .quiz-choice{width:100%;min-width:0;max-width:100%;height:60px;min-height:60px;padding:10px 18px;border:2px solid #cfac8a;background:#0a291a;color:#dce8e9;font-size:var(--quiz-option-font,24px);line-height:1.2;white-space:nowrap;letter-spacing:0}
+#chapter-panel.irrigation-quiz .quiz-next{position:absolute;right:88px;top:14px;min-height:44px;padding:6px 10px;font-size:18px;white-space:nowrap;color:#fff1a9;border-color:#e7c763;background:#244932}
+@media(max-width:560px),(max-height:500px){
+ #chapter-panel.irrigation-quiz{grid-template-columns:112px minmax(0,1fr);height:auto;min-height:min(320px,calc(100svh - var(--toolbar-height,3rem) - var(--toolbar-bottom) - 2rem));grid-template-rows:minmax(0,1fr)}
+ .quiz-host{padding-bottom:12px}
+ .quiz-host img{width:96px;height:144px}
+ .quiz-speech{flex-basis:124px;width:104px;height:124px;padding:6px;font-size:16px;line-height:22px}
+ .quiz-speech::before{left:26px}.quiz-speech::after{left:28px}
+ .irrigation-quiz .chapter-dialog-content{padding:12px 10px 12px 0}
+ .irrigation-quiz .chapter-dialog-content header{height:auto;min-height:44px;padding-right:50px}
+ .irrigation-quiz #chapter-speaker{font-size:18px;line-height:24px;white-space:normal}
+ .irrigation-quiz #close-chapter{right:10px;top:12px;width:44px;height:44px}
+ .irrigation-quiz #chapter-line{font-size:16px;line-height:23px;margin:10px 0}
+ #chapter-panel.irrigation-quiz .quiz-choice{font-size:16px;height:auto;min-height:60px;padding:8px 10px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+ #chapter-panel.irrigation-quiz .quiz-next{position:static;min-height:44px;width:100%;font-size:16px;white-space:normal}
+}
+@media(max-height:500px){
+ .quiz-host{padding-bottom:8px}.quiz-speech{flex-basis:88px;height:88px}.quiz-host img{width:64px;height:96px}
+}
+
+@media(min-width:561px) and (max-width:900px) and (min-height:501px){
+ .irrigation-quiz #chapter-speaker{font-size:18px}
+ .irrigation-quiz #chapter-line{font-size:18px;line-height:24px}
+ #chapter-panel.irrigation-quiz .quiz-choice{font-size:18px;line-height:22px;padding:4px 12px;white-space:normal}
+}
