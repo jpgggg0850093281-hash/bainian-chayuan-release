@@ -181,13 +181,13 @@
   },
   {
     "path": "chapters/chapter-02/index.html",
-    "bytes": 5695,
-    "sha256": "3f702a2355bca68c8624ece3f834e27b8b5e32995cdef03e1b6c42a544d194f5"
+    "bytes": 5697,
+    "sha256": "b36e9c2768613afd6d5b09173f355084427e81a09ce051630fdf7484104bcc66"
   },
   {
     "path": "chapters/chapter-02/toolbar.css",
-    "bytes": 640,
-    "sha256": "5f86f1a909080baa80811726f0e497967ac228fdb676b6efc32c15ca6f7bb74d"
+    "bytes": 656,
+    "sha256": "b51904188b7bf9b5cdba197f22eee41013863e494f6541ee154a998560a27028"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/completion.css",
