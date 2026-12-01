@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>祭典扭蛋機｜百年茶緣</title>
+  <link rel="stylesheet" href="gacha.css">
+  <script defer src="gacha.js"></script>
+  <script src="../../assets/audio/background-music.js?v=game-bgm-2" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="index.html">‹ 返回第七章</a>
+      <h1>祭典扭蛋機</h1>
+    </header>
+    <div class="stage">
+      <canvas id="scene" width="390" height="590" aria-label="扭蛋機動畫"></canvas>
+      <button id="coin-slot" type="button" aria-label="點擊投幣孔投幣" hidden></button>
+      <button id="capsule-open" type="button" aria-label="點擊扭蛋打開" hidden>
+        <span class="click-arrow" aria-hidden="true"></span><span>點擊</span>
+      </button>
+      <button id="handle" type="button" aria-label="轉動把手" hidden></button>
+    </div>
+    <div class="controls">
+      <p id="status" aria-live="polite"></p>
+      <button id="action" type="button" hidden></button>
+    </div>
+  </main>
+  <dialog id="announcement" aria-labelledby="announcement-title">
+    <h2 id="announcement-title">七枚徽章集齊了，祭典的扭蛋機開放了</h2>
+    <button id="start" type="button">前往扭蛋機</button>
+  </dialog>
+  <dialog id="award" aria-labelledby="award-title">
+    <h2 id="award-title">恭喜中獎！</h2>
+    <div class="prize-art">
+      <canvas id="prize-effects" width="220" height="170" aria-hidden="true"></canvas>
+      <img id="prize-image" width="128" height="128" alt="">
+    </div>
+    <h3 id="prize-name"></h3>
+    <p id="prize-description"></p>
+    <div class="dialog-actions">
+      <button id="accept" type="button">收下</button>
+    </div>
+  </dialog>
+</body>
+</html>

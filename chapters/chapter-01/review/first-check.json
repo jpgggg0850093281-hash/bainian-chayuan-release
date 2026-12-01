@@ -1,0 +1,19 @@
+{
+  "approved_background_loaded": true,
+  "both_hands": [
+    {
+      "src": "http://127.0.0.1:18805/chapters/chapter-01/assets/hands/harvest-grip-wrist-fixed.png",
+      "w": 640,
+      "h": 180,
+      "transform": "rotate(2.10423rad) scaleY(-1)"
+    },
+    {
+      "src": "http://127.0.0.1:18805/chapters/chapter-01/assets/hands/harvest-grip-wrist-fixed.png",
+      "w": 640,
+      "h": 180,
+      "transform": "rotate(1.18121rad) scaleY(1)"
+    }
+  ],
+  "console_errors": [],
+  "passed": true
+}
