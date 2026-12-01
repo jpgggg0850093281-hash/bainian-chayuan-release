@@ -34,7 +34,7 @@
   let sceneWidth = W;
   let landscape = false;
   const sceneLeft = () => -Math.floor((sceneWidth - W) / 2);
-  const machineY = () => landscape ? Math.round((H - 364) / 2) : Math.max(12, Math.round(H * .105));
+  const machineY = () => Math.max(90, Math.round((H - 364) / 2 - 24));
   const capsuleY = () => landscape ? Math.round(H / 2) : Math.max(Math.round(H / 2), machineY() + 261);
   const angles = [0, 60, 120, 180, 240, 300];
   const image = url => Object.assign(new Image(), { src: url });
@@ -103,7 +103,7 @@
     const {width, height} = canvas.getBoundingClientRect();
     if (!width || !height) return;
     landscape = innerWidth > innerHeight;
-    H = landscape ? 480 : Math.max(400, Math.round(height * W / width));
+    H = landscape ? 600 : Math.max(400, Math.round(height * W / width));
     sceneWidth = landscape ? Math.round(width * H / height) : W;
     canvas.width = sceneWidth;
     canvas.height = H;
@@ -146,7 +146,7 @@
       machine();
       const t = (performance.now() - start) / 1000;
       if (phase === "coin-ready") {
-        coin(29, machineY() + 323, 78);
+        coin(48, machineY() + 323, 78);
         promptAt(CX + 63, machineY() + 234, 25, 21, t);
       } else {
         promptAt(CX, machineY() + 248, 29, 29, t);
@@ -519,7 +519,7 @@
       const slot = clamp((p - .78) / .22);
       const slotX = CX + 63;
       const slotY = machineY() + 234;
-      if (p < .98) coin(mix(29, slotX, arc), mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
+      if (p < .98) coin(mix(48, slotX, arc), mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
         mix(93, 39, arc) * (1 - slot * .76), 780 * arc, mix(93, 12, arc) * (1 - slot * .87));
     }, () => {
       ding();
