@@ -22,7 +22,8 @@
   const announcement = get("announcement");
   const award = get("award");
   const params = new URLSearchParams(location.search);
-  const dev = params.get("dev") === "1";
+  const competitionDemo = document.documentElement.dataset.gachaDemo === "true";
+  const dev = competitionDemo || params.get("dev") === "1";
   const storageKey = "bainian-gacha-result";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const tau = Math.PI * 2;
@@ -80,17 +81,17 @@
 
   function loadBadges() {
     function applyBadges() {
-      for (const badge of window.BAINIAN_BADGES ?? []) {
+      for (const badge of (competitionDemo ? window.BAINIAN_GACHA_DEMO_BADGES : window.BAINIAN_BADGES) ?? []) {
         const index = badge.chapter - 1;
         chapters[index] = [badge.chapterTitle, badge.name];
         if (badge.sprite) {
-          const sprite = image(new URL(badge.sprite, new URL("../../", location.href)).href);
+          const sprite = image(new URL(badge.sprite, competitionDemo ? location.href : new URL("../../", location.href)).href);
           sprite.addEventListener("load", () => render());
           sprites[index] = { ...badge, sprite };
         }
       }
     }
-    if (window.BAINIAN_BADGES) return applyBadges();
+    if (competitionDemo || window.BAINIAN_BADGES) return applyBadges();
     const script = document.createElement("script");
     script.src = "../../assets/badges/badges.js";
     script.addEventListener("load", applyBadges);
@@ -626,7 +627,8 @@
 
   const jumps = { fusion, coin: revealCoin, insert, capsule: drop, prize: () => { prize = rollPrize(); showPrize(); } };
   Promise.all([art.background, art.wideBackground, art.machine, art.glass, art.reflection, art.flap, art.placeholders,
-    ...art.coin, ...art.shells, ...prizeImages.values()].map(img => img.decode())).then(() => {
+    ...art.coin, ...art.shells, ...prizeImages.values(),
+    ...(competitionDemo ? sprites.map(entry => entry.sprite) : [])].map(img => img.decode())).then(() => {
     const completed = chapters.filter((_, i) => read(`bainian-chapter-0${i + 1}`) === "done").length;
     const stored = read(storageKey);
     hold(() => machine(0, !dev && completed !== 7));
