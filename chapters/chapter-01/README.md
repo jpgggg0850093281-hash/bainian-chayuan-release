@@ -7,3 +7,6 @@
 新素材尺寸先登記assets/sizes.json；隔離執行npm run art:pixelize與npm run art:check通過，實際整合圖另執行check通過，32色、二值透明度。確認新圖未造成手部放大或全圖重繪。驗證見review/first-check.json及assets/hands/verification.json。
 
 與第二章分開提交與PR，未合併main；發布合併試玩分支供使用者驗收。
+
+
+工具列修正：補上內側留白與不收縮的按鈕群組，在窄視窗置中排列。第一、二章使用相同內容的章節內樣式，未更動共用style.css。23種寬度320至1280逐一檢查按鈕均位於外框內；原問題在690、700、710、720px可重現。僅調整介面排版，素材與遊戲流程不變。
