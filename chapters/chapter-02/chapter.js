@@ -90,17 +90,7 @@ async function createScene() {
   let suppressRoadClickUntil = 0;
   let task = "intro";
   let saved = false;
-  let irrigationQuizActive=false,irrigationQuizIndex=0;
-  const irrigationQuestions=[
-    {question:"灌溉時發現水管接縫漏水，應該先做什麼？",choices:[
-      {text:"先關閘止水，再修好接縫",correct:true,feedback:"答對了！先止水再修漏，水才不會一直白白流掉。"},
-      {text:"把閘門開得更大",feedback:"開得更大會讓更多水從接縫流失。先關閘止水，再修理喔。"},
-      {text:"先不管，繼續灌溉",feedback:"漏水放著不管，水還沒到茶樹就浪費了。先關閘修漏水。"}]},
-    {question:"怎樣灌溉茶園，才比較不會浪費水？",choices:[
-      {text:"每天固定開到最大水量",feedback:"水多不一定比較好，要看土壤乾濕和茶樹需要，避免過量灌溉。"},
-      {text:"依土壤乾濕和茶樹需水量補水",correct:true,feedback:"答對了！按需要補水，讓茶樹喝得到，也不會白白浪費。"},
-      {text:"下過雨就再也不用灌溉",feedback:"下過雨也要繼續觀察土壤和茶樹，不能從此都不補水。"}]}
-  ];
+  let irrigationQuizActive=false,irrigationQuiz;
   let waterSummary = "";
 
   const places = [
@@ -134,7 +124,9 @@ async function createScene() {
   }
 
   function panel(speaker, line, actions = [], focus = true) {
-    chapterPanel.classList.toggle('irrigation-quiz',speaker.startsWith('阿仁伯・守水小問答'));
+    const isQuiz=speaker.startsWith('阿仁伯・守水小問答');
+    chapterPanel.classList.toggle('irrigation-quiz',isQuiz);
+    document.querySelector('#quiz-host').hidden=!isQuiz;
     chapterPanel.classList.toggle('chapter-ending',speaker==='第二章完成・守水人');
     panelSpeaker.textContent = speaker;
     panelLine.textContent = line;
@@ -239,7 +231,7 @@ async function createScene() {
   }
 
   function restartChapter() {
-    irrigationQuizActive=false;irrigationQuizIndex=0;
+    irrigationQuizActive=false;irrigationQuiz=undefined;
     repairFrame.removeAttribute('src');
     waterSummary = "";
     actor.x = .46; actor.y = .77; actor.facing = "front"; viewCenter = .51;
@@ -248,24 +240,46 @@ async function createScene() {
 
   function report() {
     if(task!=="report")return;
-    if(!irrigationQuizActive){irrigationQuizActive=true;irrigationQuizIndex=0;}
+    if(!irrigationQuizActive){irrigationQuizActive=true;irrigationQuiz=new window.ChapterTwoIrrigationQuiz();}
     showIrrigationQuestion();
   }
 
   function showIrrigationQuestion(){
-    const index=irrigationQuizIndex,q=irrigationQuestions[index];let answered=false;
-    panel(`阿仁伯・守水小問答（${index+1}／2）`,q.question,q.choices.map(choice=>({label:choice.text,run:()=>{
-      if(answered||task!=="report")return;
-      if(!choice.correct){panelLine.textContent=q.question+"\n"+choice.feedback;chapterPanel.dataset.quizFeedback='retry';return;}
-      answered=true;chapterPanel.dataset.quizFeedback='correct';
-      if(index===0){
-        panel('阿仁伯・守水小問答（1／2）',choice.feedback,[{label:'下一題',run:()=>{irrigationQuizIndex=1;showIrrigationQuestion();}}]);
-      }else{
-        const award=()=>finishReport();
-        panel('阿仁伯・守水小問答（2／2）',choice.feedback+"\n\n兩題都答對了，準備收下「守水人」紀念幣！",[{label:'領取紀念幣',run:award}]);
+    const state=irrigationQuiz.state;
+    const actions=state.choices.map(choice=>({label:choice.text,run:()=>{
+      if(task!=="report"||!irrigationQuiz.answer(choice.id))return;
+      showIrrigationQuestion();
+    }}));
+    if(state.resolved)actions.push({label:state.last?'領取紀念幣':'下一題',run:()=>{
+      if(task!=="report"||!irrigationQuiz.advance())return;
+      if(irrigationQuiz.finished)finishReport();else showIrrigationQuestion();
+    }});
+    panel(`阿仁伯・守水小問答（${state.number}/${state.total}）`,state.question,actions);
+    const speech=document.querySelector('#quiz-speech');speech.hidden=!state.feedback;
+    const speechCopy=document.querySelector('#quiz-speech-copy');speechCopy.textContent=state.feedback;speechCopy.scrollTop=0;
+    if(state.resolved)controls.lastElementChild.classList.add('quiz-next');
+    chapterPanel.dataset.quizQuestion=String(state.number);
+    chapterPanel.dataset.quizFeedback=state.status;
+    chapterPanel.dataset.quizAllFirstTry=String(state.allFirstTry);
+    state.choices.forEach((choice,i)=>{
+      const button=controls.children[i];button.classList.add('quiz-choice');button.dataset.quizChoice=choice.id;button.disabled=choice.disabled;
+      if(choice.discarded){button.style.background='#29302d';button.style.color='#a5ada8';button.style.borderColor='#65726b';}
+      else button.style.opacity='1';
+      if(choice.markedCorrect){button.style.borderColor='#91ef9b';button.style.background='#143d25';button.style.color='#e6ffdf';button.style.boxShadow='0 0 10px #4ed86665';button.setAttribute('aria-label',choice.text+'，正確答案');}
+    });
+    fitQuizOptions();
+  }
+
+  function fitQuizOptions(){
+    if(!chapterPanel.classList.contains('irrigation-quiz'))return;
+    for(const button of controls.querySelectorAll('.quiz-choice')){
+      button.style.removeProperty('white-space');button.style.removeProperty('padding-block');
+      let size=24;button.style.setProperty('--quiz-option-font',size+'px');
+      if(innerWidth>560&&innerHeight>500){
+        while(button.scrollWidth>button.clientWidth&&size>16){size--;button.style.setProperty('--quiz-option-font',size+'px');}
+        if(button.scrollWidth>button.clientWidth){button.style.whiteSpace='normal';button.style.paddingBlock='4px';}
       }
-    }})));
-    chapterPanel.dataset.quizQuestion=String(index+1);delete chapterPanel.dataset.quizFeedback;
+    }
   }
 
   function finishReport() {
@@ -830,6 +844,7 @@ async function createScene() {
       if (layer.height !== nextHeight) layer.height = nextHeight;
     }
     render();
+    fitQuizOptions();
   }
 
   function frame(time) {
@@ -953,7 +968,9 @@ async function createScene() {
   setPaused(paused);
   status.textContent = "";
   main.classList.remove("loading");
-  showQuest(false);
+  // Explicit playtest entry; the normal chapter still starts at the introduction.
+  if(new URLSearchParams(location.search).get('preview')==='quiz'){advance('report');report();}
+  else showQuest(false);
 }
 
 createScene();
