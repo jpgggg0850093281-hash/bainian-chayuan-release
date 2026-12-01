@@ -218,8 +218,22 @@ async function createScene() {
     });
   }
 
+  function showChapterEnding() {
+    panel("第二章完成・守水人", waterSummary + "\n\n阿仁伯：「水管修好了，水就不會白白流掉。辛苦了！」", [
+      { label: "再玩一次", run: restartChapter },
+      { label: "查看紀念幣", run: showCoinBook },
+    ]);
+  }
+
+  function restartChapter() {
+    repairFrame.removeAttribute('src');
+    waterSummary = "";
+    actor.x = .46; actor.y = .77; actor.facing = "front"; viewCenter = .51;
+    advance("intro");showQuest();lastFrame=undefined;render();scheduleFrame();
+  }
+
   function report() {
-    const firstAward = !saved;
+    if (task !== "report") return;
     saved = true;
     try {
       localStorage.setItem(storageKey, "done");
@@ -228,10 +242,8 @@ async function createScene() {
     }
     updateCoins();
     advance("done");
-    panel("阿仁伯・第二章完成", waterSummary + "\n\n「水管修好了，水就不會白白流掉。辛苦了！」", [
-      { label: "查看徽章", run: showCoinBook },
-    ]);
-    if (firstAward) window.showBadgeAward(2);
+    setPanelVisible(false);
+    window.showBadgeAward(2, {onClose:showChapterEnding});
   }
 
   function updateCoins() {
@@ -328,12 +340,12 @@ async function createScene() {
   document.querySelector('#close-repair-demo').addEventListener('click',()=>repairDemo.close());
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin || event.source!==repairFrame.contentWindow || event.data?.type!=='chapter02-repair-complete' || task!=='repair')return;
-    repairDemo.close();waterSummary="水管已換好墊片，四顆螺栓對角鎖緊，開閘試水後沒有漏水。";advance("report");showQuest();
+    repairDemo.close();waterSummary="水管已換好墊片，四顆螺栓對角鎖緊，開閘試水後沒有漏水。";advance("report");setPanelVisible(false);visitPlace(places.find(place=>place.id==='uncle'));
   });
   repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
     if(task==='repair'){
-      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=wheel-background-fast-4';
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=completion-holes-ending-5';
       if(!repairDemo.open)repairDemo.showModal();return;
     }
     if (valve.open) return;

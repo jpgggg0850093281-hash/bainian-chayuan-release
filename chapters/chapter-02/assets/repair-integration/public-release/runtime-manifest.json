@@ -186,13 +186,18 @@
   },
   {
     "path": "chapters/chapter-02/chapter.js",
-    "bytes": 39215,
-    "sha256": "5b1a4abc64b8be0fc013021d511f514e533817607c0a60c081eee5912f1a7a06"
+    "bytes": 39696,
+    "sha256": "fed8cf038e066457b2059ce868ac60a2fd422dd58f80134d9d2dffe79cc6f2fd"
   },
   {
     "path": "chapters/chapter-02/index.html",
-    "bytes": 5641,
-    "sha256": "4ee401f52c921742e23e2d75aed9286ce8d39696717281bda704717f218f3b5c"
+    "bytes": 5643,
+    "sha256": "b8720e7cfe7b46e55af4f478a44d0217aaf04eb0f914e955be42fe89d706d2cf"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/completion.css",
+    "bytes": 2180,
+    "sha256": "066678f3f60056fd2f4201da813682bee1b2da4afbfd05ebb9f68c9a916c167c"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/prototype.css",
@@ -206,18 +211,18 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-bolts.js",
-    "bytes": 6931,
-    "sha256": "e75f47d62aef08d1fdad47b99dca15b5bd95bbafbfb6dcb0233496fb16ecde10"
+    "bytes": 8659,
+    "sha256": "4598c5a8a5c892a8cc6a2736d598e114c828af5eba7781987a7109ee49fcacd8"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-flow.js",
-    "bytes": 4012,
-    "sha256": "f60198496af69b2d9012061b44a6ccb83ab72987f7800912ddd8d212e0df1a3a"
+    "bytes": 4955,
+    "sha256": "10fceda82cbca83ebba241c3b37e47c8f9994fa24321ee2ba5d2c8e22997b877"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-gasket.js",
-    "bytes": 5755,
-    "sha256": "2acae815e27e89b5355277114f3941270ed23c6cda0bd41bafae90627f60cf67"
+    "bytes": 5888,
+    "sha256": "edad0a5f82133f36833d0503d5d5fcf9c229a024a239964df6979e63ce510967"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-layout.js",
@@ -231,7 +236,7 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair.html",
-    "bytes": 5214,
-    "sha256": "45559088eef89918fd209648eafc0a707144f235cc7ae44785db85a75e21ecfb"
+    "bytes": 5357,
+    "sha256": "4804b89381c870d64683a4162247c31df8a56a7e65e0899da3b492b53e3e1a15"
   }
 ]

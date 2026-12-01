@@ -8,6 +8,16 @@
  popup.querySelector('footer').insertBefore(next,document.querySelector('#return-wide'));
  let state='close',busy=false;
  const setState=s=>{state=s;document.body.dataset.repairStep=s;};setState('close');
+ function showRepairSuccess(){
+  const card=document.createElement('section');card.className='repair-success';card.setAttribute('aria-labelledby','repair-success-title');
+  card.innerHTML='<div class="repair-success__heading"><span class="repair-success__check" aria-hidden="true">✓</span><div><p class="repair-success__eyebrow">試水成功</p><h2 id="repair-success-title">水管修好了！</h2></div></div><p class="repair-success__message" role="status">接合處沒有漏水。<br>即將返回石路，向阿仁伯回報。</p><div class="repair-success__progress" aria-hidden="true"><span></span></div>';
+  const done=document.createElement('button');done.id='repair-complete';done.type='button';done.textContent='現在向阿仁伯回報';
+  let sent=false,timer;
+  const finish=()=>{if(sent)return;sent=true;clearTimeout(timer);done.disabled=true;parent.postMessage({type:'chapter02-repair-complete'},location.origin);};
+  done.onclick=finish;card.append(done);document.body.append(card);done.focus({preventScroll:true});
+  document.querySelector('#close-valve').hidden=true;document.querySelector('#flange-hit').hidden=true;
+  timer=setTimeout(finish,2400);
+ }
  async function turnWheel(open){
   if(busy)return;busy=true;wheel.disabled=true;
   document.querySelector('#wheel-heading').textContent=open?'逆時針開閘試水':'順時針關閉總閥';
@@ -16,7 +26,7 @@
   try{await wheelPlayer.play(open);}catch{wheelView.close();busy=false;wheel.disabled=false;document.querySelector('#instruction').textContent='手輪動畫播放失敗，請再試一次。';return;}
   wheelView.close();busy=false;if(!open){window.repairWater.closeValve();setState('remove');}else{
    document.querySelector('#status').textContent='試水成功';document.querySelector('#instruction').textContent='接合處沒有漏水，積水仍留在地面。';setState('complete');wheel.disabled=true;
-   const done=document.createElement('button');done.textContent='修理完成，返回石路';done.id='repair-complete';done.onclick=()=>parent.postMessage({type:'chapter02-repair-complete'},location.origin);document.querySelector('.dialogue-strip').append(done);
+   showRepairSuccess();
   }
  }
  wheel.addEventListener('click',()=>{if(state==='close')turnWheel(false);else if(state==='test')turnWheel(true);});

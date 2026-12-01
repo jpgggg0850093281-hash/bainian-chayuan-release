@@ -29,7 +29,7 @@
       button.disabled = busy || expected !== i + 1;
       button.classList.toggle('expected', !busy && expected === i + 1);
       button.classList.toggle('done', complete.includes(i + 1));
-      button.setAttribute('aria-label', `螺栓 ${i + 1}${complete.includes(i + 1) ? ' 已鎖緊' : ''}`);
+      button.setAttribute('aria-label', `螺栓 ${i + 1}${complete.includes(i + 1) ? (mode==='remove'?' 已拆下，空螺絲孔':' 已鎖緊') : ''}`);
     });
     controls.forEach(button => { button.disabled = busy; });
     popup.dataset.lockedCount = complete.length;
@@ -95,6 +95,26 @@
       if((x+.5-200)**2+(y+.5-176)**2>68.5**2)pixels.data.fill(0,(y*width+x)*4,(y*width+x)*4+4);
     }
     clearContext.putImageData(pixels,0,0);
+    // The old base contained its original hex heads under the animated heads.
+    // Replace only those footprints with nearby flange texture, then bore holes
+    // using the existing palette. Completed bolts reveal this clean base directly.
+    const clean=clearContext.getImageData(0,0,width,height),source=new Uint8ClampedArray(clean.data);
+    const palette=[];const seen=new Set();
+    for(let i=0;i<source.length;i+=4)if(source[i+3]){const key=source.slice(i,i+3).join(',');if(!seen.has(key)){seen.add(key);palette.push([...source.slice(i,i+3)]);}}
+    const color=rgb=>palette.reduce((a,b)=>b.reduce((s,c,i)=>s+(c-rgb[i])**2,0)<a.reduce((s,c,i)=>s+(c-rgb[i])**2,0)?b:a);
+    const rim=color([84,48,27]),light=color([160,104,56]),wall=color([36,43,39]),dark=color([5,13,10]);
+    for(const [cx,cy] of data.bolt_centers){
+      for(let y=cy-13;y<=cy+13;y++)for(let x=cx-13;x<=cx+13;x++){
+        const dx=x+.5-cx,dy=y+.5-cy,d=Math.hypot(dx,dy);if(d>12.5)continue;
+        const k=(y*width+x)*4;if(!source[k+3])continue;
+        const px=x+.5-200,py=y+.5-176,co=Math.cos(.38),si=Math.sin(.38);
+        const sx=Math.round(200+px*co-py*si),sy=Math.round(176+px*si+py*co),sample=(sy*width+sx)*4;
+        let rgb=[...source.slice(source[sample+3]?sample:k,(source[sample+3]?sample:k)+3)];
+        if(d<8)rgb=d>6.5?(dx+dy<-2?light:rim):d>4.5?(dy<0?dark:wall):dark;
+        clean.data.set(rgb,k);clean.data[k+3]=255;
+      }
+    }
+    clearContext.putImageData(clean,0,0);
     plan = data; images = {base:clearBase, heads, hand};
     plan.bolt_centers.forEach(([x,y], i) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'lock-hit';
@@ -102,7 +122,7 @@
       const label = document.createElement('span'); label.textContent = i + 1; button.append(label);
       button.addEventListener('click', () => select(i + 1)); stage.append(button); buttons.push(button);
     });
-    window.repairBolts={stage,start(nextMode){mode=nextMode;generation++;complete=[];active=null;busy=false;stage.hidden=false;document.querySelector('#popup-title').textContent=mode==='remove'?'拆下四顆螺栓':'對角鎖緊螺栓';description.textContent=mode==='remove'?'依提示點螺栓，逐一擰下。':'依 1 → 3 → 2 → 4 點螺栓，對角鎖緊。';draw();update();}};
+    window.repairBolts={stage,paintBareFront(target){target.save();target.translate(center.x,center.y);target.scale(zoom,zoom);target.translate(-center.x,-center.y);target.drawImage(images.base,0,0);target.restore();},start(nextMode){mode=nextMode;generation++;complete=[];active=null;busy=false;stage.hidden=false;document.querySelector('#popup-title').textContent=mode==='remove'?'拆下四顆螺栓':'對角鎖緊螺栓';description.textContent=mode==='remove'?'依提示點螺栓，逐一擰下。':'依 1 → 3 → 2 → 4 點螺栓，對角鎖緊。';draw();update();}};
     window.repairBolts.start('remove');
   }).catch(() => { description.textContent = '鎖螺栓素材載入失敗，請重新整理。'; });
 })();

@@ -33,11 +33,15 @@
   function bar(index,dy=0,alpha=1,dx=0){
     ctx.save();ctx.globalAlpha*=alpha;ctx.drawImage(images.bar,Math.max(0,Math.min(22,index))*400,0,400,352,Math.round(dx),Math.round(dy),400,352);ctx.restore();
   }
+  function bareFront(){
+    if(window.repairBolts?.paintBareFront)window.repairBolts.paintBareFront(ctx);
+    else ctx.drawImage(images.front,0,0); // Hidden initial render may precede bolt-atlas loading.
+  }
   function renderAt(seconds){
     if(!images)return;current=Math.max(0,Math.min(duration,seconds));const t=current;
     ctx.clearRect(0,0,400,352);let phase=0,gap=0,drop=0,tool=null;
-    if(t<.35)ctx.drawImage(images.front,0,0);
-    else if(t<.65){phase=1;const p=ease((t-.35)/.3);ctx.save();ctx.globalAlpha=1-p;ctx.drawImage(images.front,0,0);ctx.restore();ctx.save();ctx.globalAlpha=p;joint(0);ctx.restore();}
+    if(t<.35)bareFront();
+    else if(t<.65){phase=1;const p=ease((t-.35)/.3);ctx.save();ctx.globalAlpha=1-p;bareFront();ctx.restore();ctx.save();ctx.globalAlpha=p;joint(0);ctx.restore();}
     else if(t<1.25){phase=2;joint(0);const p=ease((t-.65)/.6);bar(0,-24*(1-p));tool=-90;}
     else if(t<2.15){phase=3;const p=ease((t-1.25)/.9);gap=3*p;joint(gap);tool=-90+Math.round(22*p);bar(tool+90,0,1,gap);}
     else if(t<2.45){phase=3;gap=3;joint(gap);bar(22,0,1,3);tool=-68;}
@@ -46,8 +50,8 @@
     else if(t<4.55){phase=5;gap=3;drop=260*(1-ease((t-3.65)/.9));joint(gap,'new',drop);bar(22,0,1,3);tool=-68;}
     else if(t<4.85){phase=6;gap=3;joint(gap,'new');const p=ease((t-4.55)/.3);bar(22,-24*p,1-p,3);tool=-68;}
     else if(t<5.3){phase=6;gap=3*(1-ease((t-4.85)/.45));joint(gap,'new');}
-    else if(t<5.7){phase=7;const p=ease((t-5.3)/.4);ctx.save();ctx.globalAlpha=1-p;joint(0,'new');ctx.restore();ctx.save();ctx.globalAlpha=p;ctx.drawImage(images.front,0,0);ctx.restore();}
-    else {phase=7;const p=ease((t-5.7)/.35);ctx.drawImage(images.front,0,0);ctx.save();ctx.globalAlpha=p;ctx.drawImage(images.ready,0,0);ctx.restore();}
+    else if(t<5.7){phase=7;const p=ease((t-5.3)/.4);ctx.save();ctx.globalAlpha=1-p;joint(0,'new');ctx.restore();ctx.save();ctx.globalAlpha=p;bareFront();ctx.restore();}
+    else {phase=7;const p=ease((t-5.7)/.35);bareFront();ctx.save();ctx.globalAlpha=p;ctx.drawImage(images.ready,0,0);ctx.restore();}
     labels.forEach(b=>{b.hidden=t<6.05;});
     document.querySelector('#popup-title').textContent=captions[phase][0];
     document.querySelector('#popup-description').textContent=captions[phase][1];
