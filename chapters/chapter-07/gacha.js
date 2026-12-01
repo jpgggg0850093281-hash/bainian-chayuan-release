@@ -559,7 +559,7 @@
         const height = mix(93, 39, arc);
         coin(mix(48, slotX, arc) + slot * 20,
           mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
-          height, arc >= .97 ? 60 : 780 * arc, mix(93, 30, arc), Math.max(2, Math.round(height * .13)));
+          height, arc >= .97 ? 60 : 780 * arc, mix(93, 30, arc), Math.max(2, Math.round(height * .10)));
         ctx.restore();
       }
     }, () => {

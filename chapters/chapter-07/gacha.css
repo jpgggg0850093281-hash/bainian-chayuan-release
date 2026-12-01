@@ -62,13 +62,14 @@ canvas {
   left: 50%;
   bottom: max(18px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  width: min(880px, calc(100% - 32px));
-  min-height: 88px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 0;
   display: grid;
   align-content: center;
   justify-items: center;
   text-align: center;
-  padding: 12px 20px;
+  padding: 14px 24px;
   background: #10251eed;
   border: 1px solid var(--gold);
   box-shadow: 0 0 0 3px #0a191cba;
