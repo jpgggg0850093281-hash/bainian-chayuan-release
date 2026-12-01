@@ -19,10 +19,13 @@
   const status = get("status");
   const action = get("action");
   const handle = get("handle");
+  const coinSlot = get("coin-slot");
+  const capsuleOpen = get("capsule-open");
   const announcement = get("announcement");
   const award = get("award");
   const params = new URLSearchParams(location.search);
-  const dev = params.get("dev") === "1";
+  const competitionDemo = document.documentElement.dataset.gachaDemo === "true";
+  const dev = competitionDemo || params.get("dev") === "1";
   const storageKey = "bainian-gacha-result";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const tau = Math.PI * 2;
@@ -32,7 +35,7 @@
   let sceneWidth = W;
   let landscape = false;
   const sceneLeft = () => -Math.floor((sceneWidth - W) / 2);
-  const machineY = () => landscape ? Math.round((H - 364) / 2) : Math.max(12, Math.round(H * .105));
+  const machineY = () => Math.max(90, Math.round((H - 364) / 2 - 24));
   const capsuleY = () => landscape ? Math.round(H / 2) : Math.max(Math.round(H / 2), machineY() + 261);
   const angles = [0, 60, 120, 180, 240, 300];
   const image = url => Object.assign(new Image(), { src: url });
@@ -52,6 +55,7 @@
   const badgeBounds = [[43,367], [47,352], [135,275], [47,352], [87,312], [47,352], [168,218]];
   const prizeImages = new Map(PRIZES.map(item => [item.image, image(item.image)]));
   const prizeShell = () => art.shells[Math.max(0, shellColours.indexOf(prize.shell))];
+  const coinEdges = new Map();
   let shellDepths;
   let effectFrame;
   let phase = "loading";
@@ -80,17 +84,17 @@
 
   function loadBadges() {
     function applyBadges() {
-      for (const badge of window.BAINIAN_BADGES ?? []) {
+      for (const badge of (competitionDemo ? window.BAINIAN_GACHA_DEMO_BADGES : window.BAINIAN_BADGES) ?? []) {
         const index = badge.chapter - 1;
         chapters[index] = [badge.chapterTitle, badge.name];
         if (badge.sprite) {
-          const sprite = image(new URL(badge.sprite, new URL("../../", location.href)).href);
+          const sprite = image(new URL(badge.sprite, competitionDemo ? location.href : new URL("../../", location.href)).href);
           sprite.addEventListener("load", () => render());
           sprites[index] = { ...badge, sprite };
         }
       }
     }
-    if (window.BAINIAN_BADGES) return applyBadges();
+    if (competitionDemo || window.BAINIAN_BADGES) return applyBadges();
     const script = document.createElement("script");
     script.src = "../../assets/badges/badges.js";
     script.addEventListener("load", applyBadges);
@@ -101,14 +105,94 @@
     const {width, height} = canvas.getBoundingClientRect();
     if (!width || !height) return;
     landscape = innerWidth > innerHeight;
-    H = landscape ? 480 : Math.max(400, Math.round(height * W / width));
+    H = landscape ? 600 : Math.max(400, Math.round(height * W / width));
     sceneWidth = landscape ? Math.round(width * H / height) : W;
     canvas.width = sceneWidth;
     canvas.height = H;
     ctx.setTransform(1, 0, 0, 1, -sceneLeft(), 0);
     ctx.imageSmoothingEnabled = false;
-    handle.style.setProperty("--handle-top", `${(machineY() + 248) * 100 / H}%`);
+    positionTargets();
     render();
+  }
+
+  function positionTargets() {
+    const pixels = canvas.getBoundingClientRect().width / sceneWidth;
+    for (const [button, x, y, size] of [
+      [coinSlot, CX + 63, machineY() + 234, 43],
+      [handle, CX, machineY() + 248, 52]
+    ]) {
+      button.style.left = `${(x - sceneLeft()) / sceneWidth * 100}%`;
+      button.style.setProperty("--target-top", `${y / H * 100}%`);
+      button.style.setProperty("--target-width", `${Math.max(48, Math.round(size * pixels))}px`);
+    }
+    capsuleOpen.style.left = `${(CX + 26 - sceneLeft()) / sceneWidth * 100}%`;
+    capsuleOpen.style.top = `${(capsuleY() - 101) / H * 100}%`;
+  }
+
+  const promptOpacity = time => reduced.matches ? 1 : (time % .72 < .43 ? 1 : .08);
+
+  function promptAt(x, y, rx, ry, time) {
+    // Clear on/off cue at 1.4 flashes per second. Reduced motion stays lit.
+    const pulse = promptOpacity(time);
+    ctx.save();
+    // Reference uses a tight bright rectangular outline with a broad yellow halo.
+    // All layers retain the same fixed target bounds as brightness changes.
+    ctx.globalAlpha = pulse;
+    for (let spread = 15; spread >= 1; spread--) {
+      ctx.strokeStyle = `rgba(255, 220, 48, ${.012 + (16 - spread) * .002})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.round(x - rx - spread), Math.round(y - ry - spread),
+        rx * 2 + spread * 2, ry * 2 + spread * 2);
+    }
+    ctx.shadowColor = "#ffe747";
+    ctx.shadowBlur = 24;
+    ctx.strokeStyle = "#ffe600";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(Math.round(x - rx), Math.round(y - ry), rx * 2, ry * 2);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#fffbc9";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(x - rx) + .5, Math.round(y - ry) + .5, rx * 2 - 1, ry * 2 - 1);
+    const tip = Math.round(y - ry - 8);
+    const shaft = Math.round(x - 3);
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = "#ffff00";
+    ctx.fillStyle = "#ffe600";
+    ctx.fillRect(shaft, tip - 23, 7, 16);
+    // Stair-stepped arrow head follows the scene's pixel grid.
+    for (let row = 0; row < 9; row++) {
+      ctx.fillRect(Math.round(x - 9 + row), tip - 8 + row, 19 - row * 2, 1);
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ffffb0";
+    ctx.fillRect(shaft + 1, tip - 22, 2, 13);
+    ctx.restore();
+  }
+
+  function waitForMachineInput(nextPhase) {
+    phase = nextPhase;
+    const start = performance.now();
+    hold(() => {
+      machine();
+      const t = (performance.now() - start) / 1000;
+      if (phase === "coin-ready") {
+        coin(48, machineY() + 323, 78);
+        promptAt(CX + 63, machineY() + 234, 25, 21, t);
+      } else {
+        promptAt(CX, machineY() + 248, 29, 29, t);
+      }
+    });
+    show(nextPhase === "coin-ready" ? "點擊發黃光的投幣孔投幣" : "點擊發黃光的把手轉動");
+    const target = nextPhase === "coin-ready" ? coinSlot : handle;
+    target.focus({ preventScroll: true });
+    if (!reduced.matches) {
+      const glow = () => {
+        if (phase !== nextPhase) return;
+        render();
+        requestAnimationFrame(glow);
+      };
+      requestAnimationFrame(glow);
+    }
   }
 
   function paint(img, ...coordinates) {
@@ -294,8 +378,27 @@
   const clamp = p => Math.max(0, Math.min(1, p));
   const mix = (a, b, p) => a + (b - a) * p;
 
-  function coin(x, y, size, angle = 0, width = size) {
-    paint(art.coin[frameAt(angle)], x - width / 2, y - size / 2, width, size);
+  function coin(x, y, size, angle = 0, width = size, depth = 0) {
+    const frame = frameAt(angle);
+    const source = art.coin[frame];
+    if (depth > 0 && frame !== 0 && frame !== 3) {
+      if (!coinEdges.has(frame)) {
+        const edge = document.createElement("canvas");
+        edge.width = source.naturalWidth;
+        edge.height = source.naturalHeight;
+        const metal = edge.getContext("2d");
+        metal.drawImage(source, 0, 0);
+        metal.globalCompositeOperation = "source-in";
+        metal.fillStyle = "#bc8239";
+        metal.fillRect(0, 0, edge.width, edge.height);
+        coinEdges.set(frame, edge);
+      }
+      const direction = frame === 1 || frame === 4 ? 1 : -1;
+      for (let d = Math.round(depth); d > 0; d--) {
+        paint(coinEdges.get(frame), x - width / 2 + d * direction, y - size / 2, width, size);
+      }
+    }
+    paint(source, x - width / 2, y - size / 2, width, size);
   }
 
   function badge(index, x, y, size, angle) {
@@ -317,6 +420,8 @@
     action.textContent = buttonText ?? "";
     action.onclick = next ?? null;
     handle.hidden = phase !== "handle";
+    coinSlot.hidden = phase !== "coin-ready";
+    capsuleOpen.hidden = phase !== "capsule";
   }
 
   function hold(draw) {
@@ -417,7 +522,6 @@
   function revealCoin() {
     phase = "coin";
     show("七枚徽章化為一枚扭蛋硬幣", "略過動畫", () => skip?.());
-    const start = performance.now();
     function draw(p, time = 0) {
       background();
       fillScene("#12222b86");
@@ -428,20 +532,7 @@
       coin(CX, cy, 195 * (.18 + .82 * ease(spin) + bounce), 720 * ease(spin));
     }
     animate(1400, p => draw(p, reduced.matches ? 0 : p * 1.4), () => {
-      phase = "coin-ready";
-      hold(() => draw(1, reduced.matches ? 0 : (performance.now() - start) / 1000));
-      if (!reduced.matches) {
-        const glow = () => {
-          if (phase !== "coin-ready") return;
-          render();
-          requestAnimationFrame(glow);
-        };
-        requestAnimationFrame(glow);
-      }
-      show("七枚徽章化為一枚扭蛋硬幣", "投幣", () => {
-        prepareAudio();
-        insert();
-      });
+      waitForMachineInput("coin-ready");
     });
   }
 
@@ -469,6 +560,7 @@
   }
 
   function insert() {
+    if (phase !== "coin-ready" && !(dev && params.get("step") === "insert")) return;
     phase = "insert";
     show("硬幣正在滑入投幣口", "略過動畫", () => skip?.());
     animate(1050, p => {
@@ -477,18 +569,27 @@
       const slot = clamp((p - .78) / .22);
       const slotX = CX + 63;
       const slotY = machineY() + 234;
-      if (p < .98) coin(mix(29, slotX, arc), mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
-        mix(93, 39, arc) * (1 - slot * .76), 780 * arc, mix(93, 12, arc) * (1 - slot * .87));
+      if (p < .98) {
+        ctx.save();
+        if (slot > 0) {
+          ctx.beginPath();
+          ctx.rect(sceneLeft(), 0, slotX + 5 - sceneLeft(), H);
+          ctx.clip();
+        }
+        const height = mix(93, 39, arc);
+        coin(mix(48, slotX, arc) + slot * 20,
+          mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
+          height, arc >= .97 ? 60 : 780 * arc, mix(93, 30, arc), Math.max(2, Math.round(height * .10)));
+        ctx.restore();
+      }
     }, () => {
       ding();
-      phase = "handle";
-      hold(machine);
-      show("轉動把手", "轉動把手", turn);
-      action.focus({ preventScroll: true });
+      waitForMachineInput("handle");
     });
   }
 
   function turn() {
+    if (phase !== "handle") return;
     phase = "turn";
     show("扭蛋正在翻滾", "略過動畫", () => skip?.());
     animate(900, p => machine(ease(p)), drop);
@@ -535,13 +636,27 @@
     };
     animate(duration, draw, () => {
       phase = "capsule";
-      hold(() => draw(1));
+      const start = performance.now();
+      hold(() => {
+        draw(1);
+        capsuleOpen.style.opacity = promptOpacity((performance.now() - start) / 1000);
+      });
       show("扭蛋已經掉出來了", "點一下打開", openCapsule);
+      positionTargets();
+      if (!reduced.matches) {
+        const blink = () => {
+          if (phase !== "capsule") return;
+          render();
+          requestAnimationFrame(blink);
+        };
+        requestAnimationFrame(blink);
+      }
       action.focus({ preventScroll: true });
     });
   }
 
   function openCapsule() {
+    if (phase !== "capsule") return;
     phase = "opening";
     show("打開扭蛋", "略過動畫", () => skip?.());
     animate(1650, p => {
@@ -611,6 +726,11 @@
   for (const dialog of [announcement, award]) dialog.addEventListener("cancel", event => event.preventDefault());
   canvas.addEventListener("click", () => phase === "capsule" ? openCapsule() : skip?.());
   handle.addEventListener("click", turn);
+  capsuleOpen.addEventListener("click", openCapsule);
+  coinSlot.addEventListener("click", () => {
+    prepareAudio();
+    insert();
+  });
   get("start").addEventListener("click", () => {
     prepareAudio();
     announcement.close();
@@ -626,7 +746,8 @@
 
   const jumps = { fusion, coin: revealCoin, insert, capsule: drop, prize: () => { prize = rollPrize(); showPrize(); } };
   Promise.all([art.background, art.wideBackground, art.machine, art.glass, art.reflection, art.flap, art.placeholders,
-    ...art.coin, ...art.shells, ...prizeImages.values()].map(img => img.decode())).then(() => {
+    ...art.coin, ...art.shells, ...prizeImages.values(),
+    ...(competitionDemo ? sprites.map(entry => entry.sprite) : [])].map(img => img.decode())).then(() => {
     const completed = chapters.filter((_, i) => read(`bainian-chapter-0${i + 1}`) === "done").length;
     const stored = read(storageKey);
     hold(() => machine(0, !dev && completed !== 7));
