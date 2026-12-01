@@ -1,0 +1,7 @@
+{
+  "pixelize_and_check": "passed for 128-color staging variant",
+  "integrated_source_colors": 32,
+  "binary_alpha": true,
+  "quantization_changes_outside_wrist": 0,
+  "integrated": "original-color localized correction; staged quantization not integrated to preserve approved art"
+}

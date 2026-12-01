@@ -110,6 +110,7 @@ if (!context) {
 }
 
 async function createScene() {
+  const harvestArt={...playerArt.harvest,grip:"chapters/chapter-01/assets/hands/harvest-grip-wrist-fixed.png"};
   const width = 1672;
   const height = 941;
   const weather = {
@@ -170,17 +171,22 @@ async function createScene() {
     });
   }
 
+  let chapterPipe,chapterWheel;
   let backdrop;
   let garden;
   let playerBase;
   let playerSheets;
   try {
+    [chapterPipe,chapterWheel]=await Promise.all([
+      image("chapters/chapter-01/assets/water-scene/scene-pipe-grounded.png"),
+      image("chapters/chapter-01/assets/water-scene/scene-patch-atlas.png")
+    ]);
     [backdrop, garden, playerBase, playerSheets] = await Promise.all([
       image("assets/scene-sluice-wide-gate.png"),
       image("assets/hillside-tea.png"),
       image(playerArt.base),
       Promise.all(Object.values(playerArt.sheets).map(image)),
-      ...[...Object.values(playerArt.harvest), "assets/game/harvest-canopy.png",
+      ...[...Object.values(harvestArt), "assets/game/harvest-canopy.png",
         "assets/tea-table.png", "assets/tea-props.png", "assets/tea-sprig.png",
         "assets/tea-sip-frames.png", "assets/tea-coin-frames.png"].map(image)
     ]);
@@ -1245,7 +1251,7 @@ async function createScene() {
   }
 
   function setHarvestGrip(hand, gripping) {
-    hand.image.src = gripping ? playerArt.harvest.grip : playerArt.harvest.reach;
+    hand.image.src = gripping ? harvestArt.grip : harvestArt.reach;
   }
 
   function harvestArmPose(hand, position, width, height) {
@@ -1413,7 +1419,7 @@ async function createScene() {
     // Interpolate the painted landscape during fractional camera moves.
     context.imageSmoothingEnabled = false;
     context.drawImage(stage === "garden" ? garden : backdrop, 0, 0, width, height);
-    if (stage !== "garden") context.drawImage(haze, 0, 0);
+    if (stage !== "garden") {context.drawImage(chapterPipe,0,0,width,height);drawWater();context.drawImage(haze,0,0);}
     context.globalCompositeOperation = "multiply";
     context.fillStyle = color(light.ambient);
     context.fillRect(0, 0, width, height);
@@ -1504,11 +1510,13 @@ async function createScene() {
     }
   }
 
+  waterMasks.push([[420,168],[446,169],[448,190],[421,191]]);
+  const matchingWater=createChapterOneWaterMotion({backdrop,repairPipe:chapterPipe,wheelAtlas:chapterWheel,masks:waterMasks});
   let lastWaterTick = -1;
   function drawWater() {
-    const tick = Math.floor(elapsed * 6);
+    const tick = Math.floor(elapsed * 30);
     if (tick !== lastWaterTick) {
-      paintWaterFrame(tick);
+      matchingWater.paint(waterPaint,tick/30);
       lastWaterTick = tick;
     }
     context.imageSmoothingEnabled = false;
@@ -1686,7 +1694,7 @@ async function createScene() {
     context.imageSmoothingEnabled = false;
     context.setTransform(zoom, 0, 0, zoom, originX, originY);
     drawLandscape();
-    if (stage !== "garden") drawWater();
+
     drawLighting();
     drawBirds();
     heroContext.setTransform(1, 0, 0, 1, 0, 0);
