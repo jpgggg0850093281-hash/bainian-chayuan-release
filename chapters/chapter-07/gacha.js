@@ -574,7 +574,6 @@
     get("prize-image").src = prize.image;
     get("prize-name").textContent = "獲得" + prize.name;
     get("prize-description").textContent = prize.description;
-    get("again").disabled = !dev;
     show("祭典扭蛋已開啟");
     award.showModal();
     const effects = get("prize-effects");
@@ -620,11 +619,6 @@
   get("accept").addEventListener("click", () => {
     award.close();
     finishStored(prize.id);
-  });
-  get("again").addEventListener("click", () => {
-    if (!dev) return;
-    award.close();
-    revealCoin();
   });
   addEventListener("resize", resize);
   resize();
