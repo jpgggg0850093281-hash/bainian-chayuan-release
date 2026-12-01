@@ -10,13 +10,12 @@
  const setState=s=>{state=s;document.body.dataset.repairStep=s;};setState('close');
  function showRepairSuccess(){
   const card=document.createElement('section');card.className='repair-success';card.setAttribute('aria-labelledby','repair-success-title');
-  card.innerHTML='<div class="repair-success__heading"><span class="repair-success__check" aria-hidden="true">✓</span><div><p class="repair-success__eyebrow">試水成功</p><h2 id="repair-success-title">水管修好了！</h2></div></div><p class="repair-success__message" role="status">接合處沒有漏水。<br>即將返回石路，向阿仁伯回報。</p><div class="repair-success__progress" aria-hidden="true"><span></span></div>';
-  const done=document.createElement('button');done.id='repair-complete';done.type='button';done.textContent='現在向阿仁伯回報';
-  let sent=false,timer;
-  const finish=()=>{if(sent)return;sent=true;clearTimeout(timer);done.disabled=true;parent.postMessage({type:'chapter02-repair-complete'},location.origin);};
+  card.innerHTML='<div class="repair-success__heading"><span class="repair-success__check" aria-hidden="true">✓</span><div><p class="repair-success__eyebrow">試水成功</p><h2 id="repair-success-title">水管修好了！</h2></div></div><p class="repair-success__message" role="status">接合處沒有漏水。<br>點下方按鈕返回石路，再找阿仁伯回報。</p>';
+  const done=document.createElement('button');done.id='repair-complete';done.type='button';done.textContent='返回石路';
+  let sent=false;
+  const finish=()=>{if(sent)return;sent=true;done.disabled=true;parent.postMessage({type:'chapter02-repair-complete'},location.origin);};
   done.onclick=finish;card.append(done);document.body.append(card);done.focus({preventScroll:true});
   document.querySelector('#close-valve').hidden=true;document.querySelector('#flange-hit').hidden=true;
-  timer=setTimeout(finish,2400);
  }
  async function turnWheel(open){
   if(busy)return;busy=true;wheel.disabled=true;
@@ -38,9 +37,16 @@
  function button(text,run){next.textContent=text;next.hidden=false;next.onclick=run;}
  window.addEventListener('repair-bolts-complete',async e=>{
   if(e.detail.mode==='remove'){
-   setState('pry');window.repairBolts.stage.hidden=true;window.gasketMotion.stage.hidden=false;
-   await segment(0,.65);button('插入撬棒並下壓',async()=>{await segment(.65,2.45);setState('old-gasket');button('取出舊墊片',async()=>{await segment(2.45,3.65);setState('new-gasket');button('放入新墊片',async()=>{await segment(3.65,4.55);setState('close-flange');button('抽走撬棒，合回法蘭',async()=>{await segment(4.55,6.05);next.hidden=true;window.gasketMotion.stage.hidden=true;window.repairBolts.start('tighten');setState('tighten');});});});});
-  }else{setState('test');document.body.dataset.repaired='true';next.hidden=true;popup.close();wheel.disabled=false;wheel.querySelector('span').textContent='開閘試水';document.querySelector('#status').textContent='修理完成，等待試水';document.querySelector('#instruction').textContent='點手輪開閘，確認接合處不再漏水。';document.querySelector('#flange-hit').disabled=true;}
+   setState('remove-done');desc.textContent='四顆螺栓已取下，點「查看側面法蘭」繼續。';
+   button('查看側面法蘭',async()=>{
+    setState('pry');window.repairBolts.stage.hidden=true;window.gasketMotion.stage.hidden=false;
+    await segment(0,.65);button('插入撬棒並下壓',async()=>{await segment(.65,2.45);setState('old-gasket');button('取出舊墊片',async()=>{await segment(2.45,3.65);setState('new-gasket');button('放入新墊片',async()=>{await segment(3.65,4.55);setState('close-flange');button('抽走撬棒，合回法蘭',async()=>{await segment(4.55,6.05);next.hidden=true;window.gasketMotion.stage.hidden=true;window.repairBolts.start('tighten');setState('tighten');});});});});
+   });
+  }else{setState('tighten-done');next.hidden=true;desc.textContent='四顆螺栓已對角鎖緊。點「返回全景」，再開閘試水。';}
+ });
+ popup.addEventListener('close',()=>{
+  if(state!=='tighten-done')return;
+  setState('test');document.body.dataset.repaired='true';wheel.disabled=false;wheel.querySelector('span').textContent='開閘試水';document.querySelector('#status').textContent='修理完成，等待試水';document.querySelector('#instruction').textContent='點手輪開閘，確認接合處不再漏水。';document.querySelector('#flange-hit').disabled=true;
  });
  popup.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
  document.querySelector('#restart').addEventListener('click',()=>location.reload());
