@@ -9,13 +9,15 @@
   shared.hidden=true;shared.setAttribute('aria-hidden','true');document.body.prepend(shared);
   const sharedContext=shared.getContext('2d');
   const sample=document.createElement('canvas'), source=sample.getContext('2d');
-  let request=0,last=-Infinity;
+  let request=0,last=-Infinity,lastStamp='',lastStage;
   function paint(time) {
     request=0;
     if(!popup.open)return;
     if(scene.complete&&scene.naturalWidth&&time-last>=1000/30){
       const stage=[...popup.querySelectorAll('.locking-stage')].find(e=>!e.hidden);
       if(!stage)return;
+      const stamp=[innerWidth,innerHeight,popup.scrollTop,popup.style.cssText,scene.style.cssText,scene.currentSrc,document.querySelector('#leak').dataset.waterRevision,popup.querySelector('.popup-copy').textContent,stage.dataset.phase].join('|');
+      if(stamp===lastStamp&&stage===lastStage){request=requestAnimationFrame(paint);return;}
       const bounds=stage.getBoundingClientRect();const outer=popup.getBoundingClientRect();
       canvas.style.inset='auto';canvas.style.left=(bounds.left-outer.left-popup.clientLeft)+'px';canvas.style.top=(bounds.top-outer.top-popup.clientTop)+'px';canvas.style.width=bounds.width+'px';canvas.style.height=bounds.height+'px';
       const r=scene.getBoundingClientRect();
@@ -40,12 +42,12 @@
         context.drawImage(sample,bounds.left/block,bounds.top/block,bounds.width/block,bounds.height/block,0,0,w,h);
         context.fillStyle='rgba(10,41,26,.60)';context.fillRect(0,0,w,h);
         canvas.dataset.sourceRect=JSON.stringify({scene:[image.left,image.top,image.width,image.height],dialog:[bounds.left,bounds.top,bounds.width,bounds.height],block});
-        canvas.dataset.ready='true';last=time;
+        canvas.dataset.ready='true';last=time;lastStamp=stamp;lastStage=stage;
       }
     }
     request=requestAnimationFrame(paint);
   }
-  function start(){shared.hidden=!popup.open;if(popup.open&&!request){last=-Infinity;request=requestAnimationFrame(paint);}}
+  function start(){shared.hidden=!popup.open;if(popup.open&&!request){last=-Infinity;lastStamp='';request=requestAnimationFrame(paint);}}
   new MutationObserver(start).observe(popup,{attributes:true,attributeFilter:['open']});
   addEventListener('resize',()=>{last=-Infinity;start();});
   addEventListener('scroll',()=>{last=-Infinity;start();},{passive:true});

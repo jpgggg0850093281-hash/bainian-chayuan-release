@@ -24,6 +24,7 @@
   let closingAt = null;
   let lastPaint = -1;
   let animation;
+  let lastWaterState='',lastPuddleState=null,waterRevision=0;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function update() {
@@ -57,10 +58,6 @@
   });
   function paint(time) {
     if (waterReady && time - lastPaint >= 1000 / 30 - 1) {
-      context.clearRect(0, 0, 480, 270);
-      puddleContext.clearRect(0, 0, 480, 270);
-      // Ground water is independent of flow, closing, repair and modal state.
-      puddleContext.drawImage(waterAssets.puddle, 0, 0);
       const phase = reducedMotion ? 0 : Math.floor(time / (1000 / 15)) % 12;
       const frame = Math.max(0, Math.min(waterPlan.after_close_frames.length - 1, Math.floor((time - closingAt) / 1000 * 30)));
       let event = closed ? waterPlan.after_close_frames[frame] : {
@@ -69,7 +66,11 @@
         splash: {phase, x: 165, y: 222, w: 120, h: 20, alpha: 1},
       };
       if (document.body.dataset.repaired === 'true') event = {stage: 'settled'};
-      document.body.dataset.leakStage = event.stage;
+      const waterState=JSON.stringify([event.stage,event.jet,event.splash,event.drop]);
+      const puddleState=JSON.stringify(event.ripple||null);
+      if(document.body.dataset.leakStage!==event.stage)document.body.dataset.leakStage = event.stage;
+      if(waterState!==lastWaterState){
+      context.clearRect(0, 0, 480, 270);
       for (const [key, asset, tileHeight] of [['jet', 'jet-12', 68], ['splash', 'splash-12', 20]]) {
         const e = event[key]; if (!e) continue;
         context.globalAlpha = e.alpha;
@@ -83,11 +84,19 @@
       }
       context.globalAlpha = 1;
       if (event.drop) context.drawImage(waterAssets.drop, event.drop.x, event.drop.y);
+      lastWaterState=waterState;canvas.dataset.waterRevision=String(++waterRevision);
+      }
+      if(puddleState!==lastPuddleState){
+      puddleContext.clearRect(0, 0, 480, 270);
+      // Keep the same puddle pixels; repaint only when a ripple changes.
+      puddleContext.drawImage(waterAssets.puddle, 0, 0);
       if (event.ripple) {
         const e = event.ripple;
         puddleContext.globalAlpha = e.alpha;
         puddleContext.drawImage(waterAssets['ripple-12'], e.phase * 32, 0, 32, 12, e.x, e.y, 32, 12);
         puddleContext.globalAlpha = 1;
+      }
+      lastPuddleState=puddleState;canvas.dataset.waterRevision=String(++waterRevision);
       }
       lastPaint = time;
     }
