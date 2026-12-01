@@ -75,12 +75,12 @@ button {
 
 button:focus-visible, a:focus-visible { outline: 2px solid #ffe6a8; outline-offset: 3px; }
 button:disabled { color: #c5ae86; background: #243029; cursor: default; }
-#handle {
+#handle, #coin-slot {
   position: absolute;
   left: 50%;
-  top: var(--handle-top, 62%);
+  top: var(--target-top, 62%);
   transform: translate(-50%, -50%);
-  width: max(48px, 12%);
+  width: var(--target-width, 48px);
   aspect-ratio: 1;
   background: transparent;
   border-color: transparent;

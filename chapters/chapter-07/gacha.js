@@ -19,6 +19,7 @@
   const status = get("status");
   const action = get("action");
   const handle = get("handle");
+  const coinSlot = get("coin-slot");
   const announcement = get("announcement");
   const award = get("award");
   const params = new URLSearchParams(location.search);
@@ -108,8 +109,60 @@
     canvas.height = H;
     ctx.setTransform(1, 0, 0, 1, -sceneLeft(), 0);
     ctx.imageSmoothingEnabled = false;
-    handle.style.setProperty("--handle-top", `${(machineY() + 248) * 100 / H}%`);
+    positionTargets();
     render();
+  }
+
+  function positionTargets() {
+    const pixels = canvas.getBoundingClientRect().width / sceneWidth;
+    for (const [button, x, y, size] of [
+      [coinSlot, CX + 63, machineY() + 234, 43],
+      [handle, CX, machineY() + 248, 52]
+    ]) {
+      button.style.left = `${(x - sceneLeft()) / sceneWidth * 100}%`;
+      button.style.setProperty("--target-top", `${y / H * 100}%`);
+      button.style.setProperty("--target-width", `${Math.max(48, Math.round(size * pixels))}px`);
+    }
+  }
+
+  function promptAt(x, y, rx, ry, time) {
+    const pulse = reduced.matches ? .62 : .50 + .24 * Math.sin(time * Math.PI * 2);
+    ctx.save();
+    ctx.globalAlpha = pulse * .25;
+    oval(x, y, rx + 10, ry + 10, "#ffe175");
+    ctx.globalAlpha = pulse;
+    for (let a = 0; a < tau; a += .022) {
+      rect(x + Math.cos(a) * rx, y + Math.sin(a) * ry, 2, 2, "#ffdf69");
+    }
+    ctx.globalAlpha = 1;
+    cross(ctx, x + rx - 3, y - ry, 4, "#fff3ad");
+    ctx.restore();
+  }
+
+  function waitForMachineInput(nextPhase) {
+    phase = nextPhase;
+    const start = performance.now();
+    hold(() => {
+      machine();
+      const t = (performance.now() - start) / 1000;
+      if (phase === "coin-ready") {
+        coin(29, machineY() + 323, 78);
+        promptAt(CX + 63, machineY() + 234, 25, 21, t);
+      } else {
+        promptAt(CX, machineY() + 248, 29, 29, t);
+      }
+    });
+    show(nextPhase === "coin-ready" ? "點擊發黃光的投幣孔投幣" : "點擊發黃光的把手轉動");
+    const target = nextPhase === "coin-ready" ? coinSlot : handle;
+    target.focus({ preventScroll: true });
+    if (!reduced.matches) {
+      const glow = () => {
+        if (phase !== nextPhase) return;
+        render();
+        requestAnimationFrame(glow);
+      };
+      requestAnimationFrame(glow);
+    }
   }
 
   function paint(img, ...coordinates) {
@@ -318,6 +371,7 @@
     action.textContent = buttonText ?? "";
     action.onclick = next ?? null;
     handle.hidden = phase !== "handle";
+    coinSlot.hidden = phase !== "coin-ready";
   }
 
   function hold(draw) {
@@ -418,7 +472,6 @@
   function revealCoin() {
     phase = "coin";
     show("七枚徽章化為一枚扭蛋硬幣", "略過動畫", () => skip?.());
-    const start = performance.now();
     function draw(p, time = 0) {
       background();
       fillScene("#12222b86");
@@ -429,20 +482,7 @@
       coin(CX, cy, 195 * (.18 + .82 * ease(spin) + bounce), 720 * ease(spin));
     }
     animate(1400, p => draw(p, reduced.matches ? 0 : p * 1.4), () => {
-      phase = "coin-ready";
-      hold(() => draw(1, reduced.matches ? 0 : (performance.now() - start) / 1000));
-      if (!reduced.matches) {
-        const glow = () => {
-          if (phase !== "coin-ready") return;
-          render();
-          requestAnimationFrame(glow);
-        };
-        requestAnimationFrame(glow);
-      }
-      show("七枚徽章化為一枚扭蛋硬幣", "投幣", () => {
-        prepareAudio();
-        insert();
-      });
+      waitForMachineInput("coin-ready");
     });
   }
 
@@ -470,6 +510,7 @@
   }
 
   function insert() {
+    if (phase !== "coin-ready" && !(dev && params.get("step") === "insert")) return;
     phase = "insert";
     show("硬幣正在滑入投幣口", "略過動畫", () => skip?.());
     animate(1050, p => {
@@ -482,14 +523,12 @@
         mix(93, 39, arc) * (1 - slot * .76), 780 * arc, mix(93, 12, arc) * (1 - slot * .87));
     }, () => {
       ding();
-      phase = "handle";
-      hold(machine);
-      show("轉動把手", "轉動把手", turn);
-      action.focus({ preventScroll: true });
+      waitForMachineInput("handle");
     });
   }
 
   function turn() {
+    if (phase !== "handle") return;
     phase = "turn";
     show("扭蛋正在翻滾", "略過動畫", () => skip?.());
     animate(900, p => machine(ease(p)), drop);
@@ -612,6 +651,10 @@
   for (const dialog of [announcement, award]) dialog.addEventListener("cancel", event => event.preventDefault());
   canvas.addEventListener("click", () => phase === "capsule" ? openCapsule() : skip?.());
   handle.addEventListener("click", turn);
+  coinSlot.addEventListener("click", () => {
+    prepareAudio();
+    insert();
+  });
   get("start").addEventListener("click", () => {
     prepareAudio();
     announcement.close();
