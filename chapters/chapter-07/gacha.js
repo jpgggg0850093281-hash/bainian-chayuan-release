@@ -54,6 +54,7 @@
   const badgeBounds = [[43,367], [47,352], [135,275], [47,352], [87,312], [47,352], [168,218]];
   const prizeImages = new Map(PRIZES.map(item => [item.image, image(item.image)]));
   const prizeShell = () => art.shells[Math.max(0, shellColours.indexOf(prize.shell))];
+  const coinEdges = new Map();
   let shellDepths;
   let effectFrame;
   let phase = "loading";
@@ -126,16 +127,26 @@
   }
 
   function promptAt(x, y, rx, ry, time) {
-    const pulse = reduced.matches ? .62 : .50 + .24 * Math.sin(time * Math.PI * 2);
+    const pulse = reduced.matches ? 1 : .88 + .12 * Math.sin(time * Math.PI * 1.6);
     ctx.save();
-    ctx.globalAlpha = pulse * .25;
-    oval(x, y, rx + 10, ry + 10, "#ffe175");
+    // Reference uses a tight bright rectangular outline with a broad yellow halo.
+    // All layers retain the same fixed target bounds as brightness changes.
     ctx.globalAlpha = pulse;
-    for (let a = 0; a < tau; a += .022) {
-      rect(x + Math.cos(a) * rx, y + Math.sin(a) * ry, 2, 2, "#ffdf69");
+    for (let spread = 15; spread >= 1; spread--) {
+      ctx.strokeStyle = `rgba(255, 220, 48, ${.012 + (16 - spread) * .002})`;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(Math.round(x - rx - spread), Math.round(y - ry - spread),
+        rx * 2 + spread * 2, ry * 2 + spread * 2);
     }
-    ctx.globalAlpha = 1;
-    cross(ctx, x + rx - 3, y - ry, 4, "#fff3ad");
+    ctx.shadowColor = "#ffe747";
+    ctx.shadowBlur = 17;
+    ctx.strokeStyle = "#fff188";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(Math.round(x - rx), Math.round(y - ry), rx * 2, ry * 2);
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#fffbc9";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(Math.round(x - rx) + .5, Math.round(y - ry) + .5, rx * 2 - 1, ry * 2 - 1);
     ctx.restore();
   }
 
@@ -348,8 +359,27 @@
   const clamp = p => Math.max(0, Math.min(1, p));
   const mix = (a, b, p) => a + (b - a) * p;
 
-  function coin(x, y, size, angle = 0, width = size) {
-    paint(art.coin[frameAt(angle)], x - width / 2, y - size / 2, width, size);
+  function coin(x, y, size, angle = 0, width = size, depth = 0) {
+    const frame = frameAt(angle);
+    const source = art.coin[frame];
+    if (depth > 0 && frame !== 0 && frame !== 3) {
+      if (!coinEdges.has(frame)) {
+        const edge = document.createElement("canvas");
+        edge.width = source.naturalWidth;
+        edge.height = source.naturalHeight;
+        const metal = edge.getContext("2d");
+        metal.drawImage(source, 0, 0);
+        metal.globalCompositeOperation = "source-in";
+        metal.fillStyle = "#bc8239";
+        metal.fillRect(0, 0, edge.width, edge.height);
+        coinEdges.set(frame, edge);
+      }
+      const direction = frame === 1 || frame === 4 ? 1 : -1;
+      for (let d = Math.round(depth); d > 0; d--) {
+        paint(coinEdges.get(frame), x - width / 2 + d * direction, y - size / 2, width, size);
+      }
+    }
+    paint(source, x - width / 2, y - size / 2, width, size);
   }
 
   function badge(index, x, y, size, angle) {
@@ -519,8 +549,19 @@
       const slot = clamp((p - .78) / .22);
       const slotX = CX + 63;
       const slotY = machineY() + 234;
-      if (p < .98) coin(mix(48, slotX, arc), mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
-        mix(93, 39, arc) * (1 - slot * .76), 780 * arc, mix(93, 12, arc) * (1 - slot * .87));
+      if (p < .98) {
+        ctx.save();
+        if (slot > 0) {
+          ctx.beginPath();
+          ctx.rect(sceneLeft(), 0, slotX + 5 - sceneLeft(), H);
+          ctx.clip();
+        }
+        const height = mix(93, 39, arc);
+        coin(mix(48, slotX, arc) + slot * 20,
+          mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
+          height, arc >= .97 ? 60 : 780 * arc, mix(93, 30, arc), Math.max(2, Math.round(height * .13)));
+        ctx.restore();
+      }
     }, () => {
       ding();
       waitForMachineInput("handle");
