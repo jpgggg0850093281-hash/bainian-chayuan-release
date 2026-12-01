@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>百年茶緣｜修水閥正面特寫確認</title>
+  <link rel="stylesheet" href="prototype.css">
+  <link rel="stylesheet" href="completion.css?v=width-only-gate-quiz-7">
+  <link rel="stylesheet" href="wider-view.css?v=width-only-gate-quiz-7">
+  <script src="repair-water.js?v=repair-perf-10" defer></script>
+  <script src="repair-bolts.js?v=repair-perf-10" defer></script>
+  <script src="repair-backdrop.js?v=repair-perf-10" defer></script>
+  <script src="repair-gasket.js?v=repair-perf-10" defer></script>
+  <script src="../assets/wheel-v8-background-fast-review/player.js?v=wheel-background-fast-4" defer></script>
+  <script src="repair-flow.js?v=manual-steps-9" defer></script>
+  <script src="repair-layout.js?v=width-only-gate-quiz-7" defer></script>
+<style>.gasket-storyboard #popup-description{min-height:66px}#wheel-view{max-width:96vw;background:#0a291a}#wheel-view video{display:block;width:min(720px,85vw);image-rendering:pixelated}#gasket-next{color:#fff3ad;border-color:#ffe878} .page-heading{margin-top:8px}main{margin-top:16px}
+#wheel-view{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;overflow:hidden}
+#wheel-view h2{margin:0 0 12px;font-size:clamp(16px,3vw,24px)}
+#wheel-view video{display:block;width:100%;max-width:100%;height:auto;max-height:calc(100dvh - 110px);object-fit:contain;image-rendering:pixelated}
+
+html,body{width:100%;height:100%;overflow:hidden;background:#050d0b}
+.page-heading{display:none}
+body>main{position:fixed;inset:0;width:100%;height:100%;margin:0;background:#050d0b}
+.wide-scene{position:absolute;width:100%;height:100%;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
+.scene-image{border:0}
+.scene-hit span{background:transparent;border:0;color:#fff4b0;text-shadow:1px 1px #050d0b,-1px -1px #050d0b}
+.dialogue-strip{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);border:0;background:transparent;margin:0;padding:0;text-align:center;text-shadow:1px 1px #050d0b;pointer-events:none;width:90%;font-size:14px}
+.dialogue-strip strong,.dialogue-strip p{display:none}
+.dialogue-strip button{pointer-events:auto}
+#flange-popup{background:#0a291a;box-sizing:border-box;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+#flange-popup #flange-backdrop{visibility:visible}
+#flange-popup .popup-copy,#flange-popup footer{background:#0a291a}
+#flange-popup .locking-stage{background:transparent}
+#flange-popup .popup-copy{position:relative;z-index:2}
+</style></head>
+<body>
+  <header class="page-heading"><div><span>第二章・乾日的水路</span><h1>修水閥</h1></div><button type="button" id="restart">重新開始</button></header>
+  <main>
+    <div class="wide-scene" aria-label="側面水閥全景">
+      <img class="scene-image" src="../assets/repair-integration/flange-specks-cleanup/wide-sideview-supported-clean.png" alt="側面水管、總閥手輪、法蘭接合處與水車">
+      <canvas id="puddle" width="480" height="270" aria-hidden="true"></canvas>
+      <canvas id="leak" width="480" height="270" aria-hidden="true"></canvas>
+      <button id="close-valve" type="button" class="scene-hit wheel-hit" aria-label="關閉總閥"><span>關閉總閥</span></button>
+      <button id="flange-hit" type="button" class="scene-hit flange-hit" aria-label="查看法蘭正面" disabled><span>查看法蘭</span></button>
+    </div>
+    <div class="dialogue-strip"><strong id="status">接合處漏水</strong><p id="instruction" role="status">先關閉左側總閥，再查看法蘭。</p></div>
+  </main>
+  <dialog id="flange-popup" aria-labelledby="popup-title" aria-describedby="popup-description">
+    <canvas id="flange-backdrop" aria-hidden="true"></canvas>
+    <div class="popup-copy">
+      <header class="popup-header"><h2 id="popup-title">接合處・正面特寫</h2><button type="button" id="close-popup" aria-label="返回側面全景">×</button></header>
+      <p id="popup-description">管口在中央，四顆螺栓固定法蘭。</p>
+    </div>
+    <div class="flange-diagram flange-art" role="img" aria-label="生鏽正面法蘭，中央管口；1 左上、2 右上、3 右下、4 左下">
+      <img src="../assets/closeup/front-flange-plain-review/front-flange-plain.png" width="160" height="160" alt="橘褐鏽鐵與藍灰鋼面的法蘭、四顆立體六角螺栓和深色管口，透明圖層疊在深綠維修框上">
+      <span class="bolt-label" data-bolt-label="1" style="--x:25.625%;--y:25.625%">1</span>
+      <span class="bolt-label" data-bolt-label="2" style="--x:74.375%;--y:25.625%">2</span>
+      <span class="bolt-label" data-bolt-label="3" style="--x:74.375%;--y:74.375%">3</span>
+      <span class="bolt-label" data-bolt-label="4" style="--x:25.625%;--y:74.375%">4</span>
+    </div>
+    <p class="structure-note">圓形法蘭正面｜中央管口｜四顆螺栓</p>
+    <footer><span>總閥已關閉</span><button type="button" id="return-wide">返回全景</button></footer>
+  </dialog>
+<dialog id="wheel-view"><h2 id="wheel-heading">關閉總閥</h2><video id="wheel-animation" width="480" height="270" playsinline muted preload="auto" aria-label="手輪、中央螺絲與圓座同步旋轉特寫"></video></dialog>
+</body>
+</html>

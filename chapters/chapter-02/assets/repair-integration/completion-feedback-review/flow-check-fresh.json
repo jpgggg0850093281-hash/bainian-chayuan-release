@@ -1,0 +1,85 @@
+{
+  "checks": [
+    "scene loaded",
+    "uncle introduction",
+    "repair opened",
+    "approved repair assets loaded",
+    "closing wheel video finished",
+    "front flange opened",
+    "removed bolt 1",
+    "removed bolt 3",
+    "removed bolt 2",
+    "removed bolt 4",
+    "pry ready",
+    "flange held open",
+    "old gasket removed",
+    "new gasket inserted",
+    "flange closed",
+    "tightened bolt 1",
+    "tightened bolt 3",
+    "tightened bolt 2",
+    "tightened bolt 4",
+    "ready to test water",
+    "opening wheel video and leak test finished",
+    "clear success feedback",
+    "returned from repair",
+    "badge award revealed",
+    "badge accepted",
+    "ending after badge accepted",
+    "replay resets repair",
+    "badge collection replay",
+    "replay closed",
+    "reload loaded",
+    "badge persisted after reload",
+    "saved badge available"
+  ],
+  "holeChecks": [
+    {
+      "bolt": 1,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    },
+    {
+      "bolt": 3,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    },
+    {
+      "bolt": 2,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    },
+    {
+      "bolt": 4,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    }
+  ],
+  "successBox": {
+    "left": 16,
+    "top": 607.6357421875,
+    "right": 374,
+    "bottom": 837.6201171875,
+    "w": 390,
+    "h": 844
+  },
+  "existing_save": false,
+  "console_errors": [],
+  "completed": true
+}

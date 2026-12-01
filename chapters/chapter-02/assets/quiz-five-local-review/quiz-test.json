@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "results": [
+    "perfect: all five questions finish without score or blocking",
+    "retry: all five questions finish without score or blocking",
+    "reveal: all five questions finish without score or blocking",
+    "all six option orders and all three correct-answer positions observed"
+  ],
+  "shuffledQuestionSamples": 600
+}

@@ -1,0 +1,24 @@
+#flange-popup.locking-active {
+ width:min(1600px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);
+ padding:12px 16px;overflow:hidden;
+}
+#flange-popup.locking-active .locking-stage {
+ width:calc(var(--lock-view-width,800px) * var(--lock-scale));
+ height:calc(var(--view-height,352px) * var(--lock-scale));
+ position:relative;overflow:hidden;
+}
+#flange-popup.locking-active .locking-stage canvas {
+ position:absolute;left:0;top:0;display:block;
+ width:calc(var(--canvas-width,400px) * var(--lock-scale));
+ height:calc(var(--canvas-height,352px) * var(--lock-scale));
+ transform:translate(calc(-1 * var(--lock-offset) * var(--lock-scale)),calc(-1 * var(--view-offset-y,0px) * var(--lock-scale)));
+ image-rendering:pixelated;
+}
+#flange-popup.locking-active .popup-header h2{font-size:clamp(18px,2.5vw,24px)}
+#flange-popup.locking-active #popup-description{min-height:44px;font-size:clamp(14px,2vw,18px);line-height:1.5}
+#flange-popup.locking-active .lock-hit{min-width:44px;min-height:44px}
+#flange-popup.locking-active .lock-hit span{min-width:24px;min-height:28px;font-size:max(18px,calc(24px * var(--lock-scale)))}
+#flange-popup.locking-active footer span{font-size:16px}
+#flange-popup.locking-active footer{flex-wrap:wrap;gap:8px;align-items:center}
+@media(max-width:560px){#flange-popup.locking-active{padding:10px}#flange-popup.locking-active .popup-header h2{font-size:18px}#flange-popup.locking-active #popup-description{font-size:14px}}
+@media(max-height:600px){#flange-popup.locking-active{padding:8px 12px}#flange-popup.locking-active .popup-copy{height:44px}#flange-popup.locking-active #popup-description{position:absolute;left:190px;right:56px;top:50%;transform:translateY(-50%);min-height:0;padding:0;margin:0;font-size:13px;line-height:1.4}#flange-popup.locking-active footer{padding-top:4px}}

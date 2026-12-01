@@ -1,0 +1,20 @@
+{
+  "metadata": {
+    "direction": "clockwise",
+    "source": "http://127.0.0.1:18802/chapters/chapter-02/assets/wheel-v8-background-fast-review/wheel-close-one-turn.mp4",
+    "size": [
+      480,
+      270
+    ],
+    "fps": 30,
+    "turns": 1,
+    "duration_seconds": 1.5333333333333334,
+    "background_restored": true,
+    "all_parts_one_movie": true
+  },
+  "duration": 1.533333,
+  "elapsed": 1.5166999999284745,
+  "width": 480,
+  "height": 270,
+  "console_errors": []
+}
