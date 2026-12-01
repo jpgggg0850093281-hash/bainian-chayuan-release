@@ -3,9 +3,9 @@
 
   const ASSETS = "assets/gacha/";
   const PRIZES = [
-    { id: "red", name: "獎品一", description: "紅色扭蛋裡的祭典紀念品。", image: ASSETS + "prize.png", weight: 1, colour: ["#eb7867", "#9d3845"] },
-    { id: "blue", name: "獎品二", description: "藍色扭蛋裡的祭典紀念品。", image: ASSETS + "prize.png", weight: 1, colour: ["#87c3d0", "#3a667f"] },
-    { id: "green", name: "獎品三", description: "綠色扭蛋裡的祭典紀念品。", image: ASSETS + "prize.png", weight: 1, colour: ["#a7cd80", "#507854"] }
+    { id: "red", name: "獎品一", description: "紅色扭蛋裡的祭典紀念品。", image: ASSETS + "prize.png", weight: 1, shell: "red" },
+    { id: "blue", name: "獎品二", description: "藍色扭蛋裡的祭典紀念品。", image: ASSETS + "prize.png", weight: 1, shell: "blue" },
+    { id: "green", name: "獎品三", description: "綠色扭蛋裡的祭典紀念品。", image: ASSETS + "prize.png", weight: 1, shell: "green" }
   ];
   const chapters = [
     ["雨後的第一壺茶", "茶寮新手"], ["乾日的水路", "守水人"], ["留得住的手藝", "傳藝人"],
@@ -13,7 +13,7 @@
     ["同桌的茶", "百年茶緣"]
   ];
   const get = id => document.getElementById(id);
-  const canvas = document.querySelector("canvas");
+  const canvas = get("scene");
   const ctx = canvas.getContext("2d", { alpha: false });
   ctx.imageSmoothingEnabled = false;
   const status = get("status");
@@ -26,16 +26,34 @@
   const storageKey = "bainian-gacha-result";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const tau = Math.PI * 2;
-  const colours = PRIZES.map(prize => prize.colour);
+  const W = 390;
+  const CX = W / 2;
+  let H = 590;
+  let sceneWidth = W;
+  let landscape = false;
+  const sceneLeft = () => -Math.floor((sceneWidth - W) / 2);
+  const machineY = () => landscape ? Math.round((H - 364) / 2) : Math.max(12, Math.round(H * .105));
+  const capsuleY = () => landscape ? Math.round(H / 2) : Math.max(Math.round(H / 2), machineY() + 261);
   const angles = [0, 60, 120, 180, 240, 300];
   const image = url => Object.assign(new Image(), { src: url });
+  const shellColours = ["red", "blue", "green"];
   const art = {
     background: image(ASSETS + "festival.png"),
+    wideBackground: image(ASSETS + "festival-bg-landscape.png"),
     machine: image(ASSETS + "machine-body.png"),
+    glass: image(ASSETS + "machine-glass.png"),
+    reflection: image(ASSETS + "machine.png"),
+    flap: image(ASSETS + "outlet-flap.png"),
+    shells: shellColours.map(colour => image(ASSETS + `capsule-${colour}.png`)),
     placeholders: image(ASSETS + "badge-placeholders.png"),
     coin: angles.map(angle => image(ASSETS + "coin/" + String(angle).padStart(3, "0") + ".png"))
   };
   const sprites = [];
+  const badgeBounds = [[43,367], [47,352], [135,275], [47,352], [87,312], [47,352], [168,218]];
+  const prizeImages = new Map(PRIZES.map(item => [item.image, image(item.image)]));
+  const prizeShell = () => art.shells[Math.max(0, shellColours.indexOf(prize.shell))];
+  let shellDepths;
+  let effectFrame;
   let phase = "loading";
   let prize;
   let skip;
@@ -80,13 +98,23 @@
   }
 
   function resize() {
-    const width = Math.min(innerWidth - 16, (innerHeight - 220) * 480 / 270);
-    const scale = Math.max(1, Math.floor(width / 480));
-    document.documentElement.style.setProperty("--stage-width", `${scale * 480}px`);
+    const {width, height} = canvas.getBoundingClientRect();
+    if (!width || !height) return;
+    landscape = innerWidth > innerHeight;
+    H = landscape ? 480 : Math.max(400, Math.round(height * W / width));
+    sceneWidth = landscape ? Math.round(width * H / height) : W;
+    canvas.width = sceneWidth;
+    canvas.height = H;
+    ctx.setTransform(1, 0, 0, 1, -sceneLeft(), 0);
+    ctx.imageSmoothingEnabled = false;
+    handle.style.setProperty("--handle-top", `${(machineY() + 248) * 100 / H}%`);
+    render();
   }
 
   function paint(img, ...coordinates) {
-    if (img.complete && img.naturalWidth > 0) ctx.drawImage(img, ...coordinates.map(Math.round));
+    if (img instanceof HTMLCanvasElement || (img.complete && img.naturalWidth > 0)) {
+      ctx.drawImage(img, ...coordinates.map(Math.round));
+    }
   }
 
   function rect(x, y, w, h, colour) {
@@ -101,79 +129,163 @@
     }
   }
 
-  function pixelRay(x, y, direction, from, to, colour) {
-    for (let r = from; r < to; r += 2) {
-      rect(x + Math.cos(direction) * r, y + Math.sin(direction) * r, 2, 2, colour);
+  function beam(context, x, y, direction, from, to, width, colour) {
+    context.fillStyle = colour;
+    for (let r = from; r < to; r += Math.max(2, Math.floor(width / 3))) {
+      context.fillRect(Math.round(x + Math.cos(direction) * r - width / 2),
+        Math.round(y + Math.sin(direction) * r - width / 2), width, width);
     }
   }
 
-  function rays(x, y, radius, time) {
-    for (let i = 0; i < 14; i++) {
-      pixelRay(x, y, i * tau / 14 + time, radius * .68, radius + (i % 3) * 7, "#c99453");
+  function cross(context, x, y, size, colour) {
+    context.fillStyle = colour;
+    context.fillRect(Math.round(x - size), Math.round(y - 1), size * 2 + 1, 3);
+    context.fillRect(Math.round(x - 1), Math.round(y - size), 3, size * 2 + 1);
+  }
+
+  function rays(context, x, y, radius, time) {
+    const halo = context.createRadialGradient(x, y, 2, x, y, radius);
+    halo.addColorStop(0, "#fff4d5a6");
+    halo.addColorStop(.46, "#ffce7254");
+    halo.addColorStop(.74, "#edac3928");
+    halo.addColorStop(1, "#eba94400");
+    context.fillStyle = halo;
+    context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    for (let i = 0; i < 12; i++) {
+      const angle = i * tau / 12 + time * .23;
+      const length = radius * (i % 2 ? .83 : 1.05);
+      const thickness = i % 2 ? 7 : 12;
+      for (let r = 0; r < length; r += 2) {
+        const t = r / length;
+        const width = Math.max(2, 2 * Math.round(thickness * (1 - t) / 2));
+        context.fillStyle = t < .39 ? "#fff8de" : t < .69 ? "#ffe7aa" : "#e9bd6e";
+        context.fillRect(Math.round((x + Math.cos(angle) * r - width / 2) / 2) * 2,
+          Math.round((y + Math.sin(angle) * r - width / 2) / 2) * 2, width, width);
+      }
+    }
+    for (let i = 0; i < 9; i++) {
+      const angle = i * tau / 9 + .17;
+      const size = 1 + Math.round(4 * (.5 + .5 * Math.sin(time * 5 + i * 1.7)));
+      cross(context, x + Math.cos(angle) * radius * 1.13, y + Math.sin(angle) * radius * 1.13, size, "#fff4bf");
     }
   }
 
   function particles(x, y, progress) {
-    for (let i = 0; i < 30; i++) {
-      const angle = i * 2.399963;
-      const distance = 12 + progress * (22 + i % 9 * 8);
-      rect(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance, i % 4 + 1, i % 4 + 1,
+    for (let i = 0; i < 38; i++) {
+      const angle = i * tau / 38;
+      const distance = 13 + progress * (44 + i % 9 * 10);
+      rect(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance, i % 4 + 2, i % 4 + 2,
         i % 3 ? "#e9b866" : "#fff3b6");
     }
   }
 
-  function background() {
-    rect(0, 0, 480, 270, "#12271e");
-    paint(art.background, 0, 0);
+  function background(shift = 0) {
+    const source = landscape ? art.wideBackground : art.background;
+    fillScene("#12271e");
+    if (!source.naturalWidth) return;
+    const cover = Math.max(sceneWidth / source.naturalWidth, H / source.naturalHeight);
+    const width = source.naturalWidth * cover;
+    const height = source.naturalHeight * cover;
+    paint(source, sceneLeft() + (sceneWidth - width) / 2 + shift, (H - height) / 2, width, height);
   }
 
-  function capsule(x, y, radius, colour, split = false, lid = false) {
-    if (split) {
-      for (let dy = 0; dy <= radius; dy++) {
-        const dx = Math.floor(radius * Math.sqrt(1 - (dy / radius) ** 2));
-        rect(x - dx, y + (lid ? -dy : dy), 2 * dx + 1, 1, "#342326");
-        if (dx > 1 && dy < radius) rect(x - dx + 1, y + (lid ? -dy : dy), 2 * dx - 1, 1, colour[lid ? 0 : 1]);
-      }
-      rect(x - radius + 2, y, radius * 2 - 3, 1, "#e5c39b");
-      return;
+  function fillScene(colour) {
+    rect(sceneLeft(), 0, sceneWidth, H, colour);
+  }
+
+  function capsule(x, y, radius, shell, half = "both", angle = 0) {
+    const size = radius * 2;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (angle) ctx.rotate(angle);
+    if (half === "top") paint(shell, 0, 0, 137, 69, -radius, -radius, size, radius);
+    else if (half === "bottom") paint(shell, 0, 68, 137, 69, -radius, 0, size, radius);
+    else paint(shell, -radius, -radius, size, size);
+    ctx.restore();
+  }
+
+  const balls = [
+    [73,84,12,-.6],[102,67,13,2.7],[126,79,12,1.2],[152,84,13,-.75],
+    [51,103,14,2.9],[77,106,15,.54],[102,97,15,-1.1],[131,101,15,.23],[163,113,15,2.77],
+    [43,127,14,.85],[65,132,15,-.41],[91,126,17,2.71],[123,126,17,-.64],[151,127,16,.39],[175,134,12,-1.1],
+    [57,152,14,-.81],[81,153,15,.39],[107,150,18,-.20],[136,151,16,2.77],[160,151,15,.70]
+  ];
+
+  function darkenedShells(shade) {
+    return art.shells.map(source => {
+      const sprite = document.createElement("canvas");
+      sprite.width = source.naturalWidth;
+      sprite.height = source.naturalHeight;
+      const shading = sprite.getContext("2d");
+      shading.drawImage(source, 0, 0);
+      shading.globalCompositeOperation = "source-atop";
+      shading.fillStyle = shade;
+      shading.fillRect(0, 0, sprite.width, sprite.height);
+      return sprite;
+    });
+  }
+
+  function machineReflection(x, y) {
+    const floor = y + 358;
+    ctx.save();
+    for (let offset = 2; offset < 99; offset += 3) {
+      if (offset % 13 < 2 || offset % 7 === 0) continue;
+      const sourceY = Math.max(0, 358 - Math.round(offset * 3.5));
+      const spread = Math.round(offset * .36);
+      ctx.globalAlpha = (.38 - offset * .0028) * (offset % 4 === 0 ? .48 : 1);
+      paint(art.reflection, 0, sourceY, 216, 5, x + Math.round(5 * Math.sin(offset * .63)) - spread,
+        floor + offset, 216 + 2 * spread, offset % 5 === 0 ? 1 : 2);
     }
-    oval(x, y, radius, radius, "#342326");
-    oval(x, y, radius - 1, radius - 1, colour[1]);
-    oval(x, y - Math.floor(radius * .25), radius - 3, Math.floor(radius * .6), colour[0]);
-    rect(x - radius + 2, y, radius * 2 - 3, 1, "#342326");
-    rect(x - Math.round(radius / 2), y - Math.round(radius / 2), Math.round(radius * .48), 2, "#fff0c1");
+    ctx.restore();
+    oval(x + 108, floor - 3, 105, 13, "#171c24cc");
+    oval(x + 106, floor - 5, 85, 6, "#14171bd2");
   }
 
-  const balls = [[38, 92], [57, 98], [76, 96], [96, 98], [115, 91], [47, 77], [67, 80],
-    [87, 79], [106, 77], [60, 62], [81, 62], [99, 62]];
-
-  function machine(turn = 0, shutter = false) {
+  function machine(turn = 0, shutter = false, slotLight = 0, movingThroughOutlet = false) {
     background();
-    const x = 164 + Math.sin(turn * tau * 3) * Math.sin(turn * Math.PI) * 5;
-    const y = 18;
+    const x = CX - 108 + Math.round(Math.sin(turn * tau * 3) * Math.sin(turn * Math.PI) * 6);
+    const y = machineY();
+    machineReflection(x, y);
     paint(art.machine, x, y);
     const tumble = Math.sin(turn * Math.PI);
-    balls.forEach(([bx, by], i) => {
-      const dx = Math.sin(turn * tau * 2 + i) * 7 * tumble;
-      const dy = Math.abs(Math.sin(turn * tau * 2 + i * .9)) * -16 * tumble;
-      capsule(x + bx + dx, y + by + dy, 11, colours[i % colours.length]);
+    shellDepths ??= [darkenedShells("#14223d52"), darkenedShells("#14223d22"), art.shells];
+    balls.forEach(([bx, by, radius, angle], i) => {
+      const dx = Math.sin(turn * tau * 2 + i) * 8 * tumble;
+      const dy = Math.abs(Math.sin(turn * tau * 2 + i * .9)) * -17 * tumble;
+      const layer = shellDepths[i < 9 ? 0 : i < 15 ? 1 : 2];
+      capsule(x + bx + dx, y + by + dy, radius, layer[i % layer.length], "both", angle + dx * .11);
     });
-    oval(x + 76, y + 166, 14, 14, "#27181b");
-    oval(x + 76, y + 166, 12, 12, "#d2a76c");
-    pixelRay(x + 76, y + 166, turn * tau + Math.PI / 2, -9, 9, "#63422c");
-    pixelRay(x + 75, y + 166, turn * tau + Math.PI / 2, -7, 7, "#ffe0a0");
+    paint(art.glass, x, y);
+    if (!movingThroughOutlet) paint(art.flap, x + 82, y + 285);
+    if (slotLight > 0) {
+      rect(x + 154, y + 222, 34, 24, "#ffce74");
+      rect(x + 169, y + 225, 5, 17, "#fff7c9");
+      cross(ctx, x + 182, y + 215, 8, "#fff0ae");
+    }
+    oval(x + 108, y + 248, 24, 24, "#382932");
+    oval(x + 108, y + 248, 23, 23, "#858d90");
+    oval(x + 106, y + 246, 20, 20, "#eee0c2");
+    oval(x + 108, y + 249, 18, 18, "#65747d");
+    oval(x + 107, y + 247, 16, 15, "#bec6c1");
+    ctx.save();
+    ctx.translate(x + 108, y + 248);
+    ctx.rotate(turn * tau);
+    rect(-7, -20, 15, 41, "#4e515c");
+    rect(-6, -19, 13, 38, "#a4b1b2");
+    rect(-5, -18, 7, 35, "#f6efdb");
+    rect(3, -16, 2, 32, "#c6cac0");
+    rect(-4, 13, 8, 3, "#818b95");
+    ctx.restore();
     if (shutter) {
-      rect(160, 20, 160, 209, "#421f2d");
-      for (let i = 0; i < 8; i++) {
-        rect(161 + i * 20, 22, 18, 202, i % 2 ? "#783d4b" : "#8c4953");
-        rect(161 + i * 20, 22, 2, 202, "#b7625c");
+      rect(x, y + 20, 216, 312, "#492233");
+      for (let i = 0; i < 9; i++) {
+        rect(x + 1 + i * 24, y + 22, 22, 301, i % 2 ? "#783d4b" : "#8c4953");
+        rect(x + 1 + i * 24, y + 22, 2, 301, "#b7625c");
       }
-      rect(161, 213, 158, 3, "#d2a66c");
-      rect(154, 19, 172, 5, "#dcaf71");
-      rect(217, 110, 46, 38, "#4b2634");
-      rect(224, 116, 32, 25, "#a57056");
-      rect(234, 121, 12, 15, "#4b2634");
-      rect(236, 118, 8, 4, "#4b2634");
+      rect(x, y + 20, 216, 5, "#dcaf71");
+      rect(x + 82, y + 144, 52, 42, "#4b2634");
+      rect(x + 92, y + 154, 32, 24, "#a57056");
+      rect(x + 102, y + 151, 11, 16, "#4b2634");
     }
   }
 
@@ -190,10 +302,12 @@
     const frame = frameAt(angle);
     const entry = sprites[index];
     if (entry?.sprite.naturalWidth === entry?.frameWidth * 6 && entry.sprite.naturalHeight === entry.frameHeight) {
-      paint(entry.sprite, frame * entry.frameWidth, 0, entry.frameWidth, entry.frameHeight,
-        x - size / 2, y - size / 2, size, size);
+      const [top, height] = entry.frameHeight === 444 ? badgeBounds[index] : [0, entry.frameHeight];
+      const shownWidth = size * entry.frameWidth / height;
+      paint(entry.sprite, frame * entry.frameWidth, top, entry.frameWidth, height,
+        x - shownWidth / 2, y - size / 2, shownWidth, size);
     } else {
-      paint(art.placeholders, frame * 32, index * 32, 32, 32, x - size / 2, y - size / 2, size, size);
+      paint(art.placeholders, frame * 32, index * 32, 32, 32, x - size * .59, y - size * .59, size * 1.18, size * 1.18);
     }
   }
 
@@ -228,7 +342,7 @@
       if (quiet) {
         draw(1);
         ctx.globalAlpha = 1 - p;
-        rect(0, 0, 480, 270, "#12271e");
+        fillScene("#12271e");
         ctx.globalAlpha = 1;
       } else {
         draw(p);
@@ -241,16 +355,18 @@
 
   function ring(p, fusing = false) {
     background();
-    rect(0, 0, 480, 270, "#10221dbe");
+    const cy = Math.round(H / 2);
     if (fusing && p > .87) {
       const burst = (p - .87) / .13;
       const shakePhase = clamp(burst * 260 / 200);
-      const shake = Math.round(Math.sin(shakePhase * tau * 3) * (1 - shakePhase) * 3);
-      paint(art.background, shake, 0);
-      rect(0, 0, 480, 270, "#10221dbe");
-      particles(240 + shake, 131, burst);
-      ctx.globalAlpha = (1 - burst) ** 2;
-      rect(0, 0, 480, 270, "#fffbea");
+      const shake = Math.round(Math.sin(shakePhase * tau * 3) * (1 - shakePhase) * 5);
+      background(shake);
+      particles(CX + shake, cy, burst);
+      ctx.globalAlpha = 1 - burst;
+      for (let i = 0; i < 12; i++) {
+        beam(ctx, CX + shake, cy, i * tau / 12, 0, 38 + burst * (70 + i % 3 * 16), 18, "#fff8dc");
+      }
+      cross(ctx, CX + shake, cy, 36, "#ffffff");
       ctx.globalAlpha = 1;
       return;
     }
@@ -258,18 +374,22 @@
     const t = fusing ? p / .87 : 0;
     for (let i = 0; i < count; i++) {
       const theta = i * tau / 7 - Math.PI / 2 + t * t * tau * 2.5;
-      const r = 88 * (1 - t);
-      const x = 240 + Math.cos(theta) * r * 1.42;
-      const y = 133 + Math.sin(theta) * r;
+      const r = W * .30 * (1 - t);
+      const x = CX + Math.cos(theta) * r;
+      const y = cy + Math.sin(theta) * r;
       if (fusing) {
-        for (let trail = 10; trail >= 1; trail--) {
-          const behind = theta - trail * .033;
-          rect(240 + Math.cos(behind) * (r + trail) * 1.42, 133 + Math.sin(behind) * (r + trail),
-            2 + Math.floor((10 - trail) / 3), 2, trail < 5 ? "#f0b864" : "#af783e");
+        for (let trail = 22; trail >= 1; trail--) {
+          const behind = theta - trail * .028 * (.35 + t);
+          const spread = r + trail * t;
+          rect(CX + Math.cos(behind) * spread, cy + Math.sin(behind) * spread,
+            3 + Math.floor((22 - trail) / 4), 3 + Math.floor((22 - trail) / 5),
+            trail < 8 ? "#ffe094" : trail < 16 ? "#dba154" : "#986443");
         }
       }
       const pop = fusing ? 1 - .28 * t : .45 + .55 * ease(clamp((p * 7 - i) * 2));
-      badge(i, x, y, 68 * pop, t * 1440);
+      const size = W * .17 * pop;
+      oval(x, y + size / 2 + 7, Math.round(size * .145), Math.max(1, Math.round(size * .055)), "#071823b8");
+      badge(i, x, y, size, t * 1440);
     }
   }
 
@@ -277,9 +397,10 @@
     phase = "intro";
     let last = -1;
     show("", "略過動畫", () => skip?.());
-    animate(2800, p => {
-      ring(p);
-      const index = Math.min(6, Math.floor(p * 7));
+    animate(3400, p => {
+      const arrival = Math.min(1, p * 3400 / 2800);
+      ring(arrival);
+      const index = Math.min(6, Math.floor(arrival * 7));
       if (index !== last) {
         status.textContent = chapters[index].join("・");
         last = index;
@@ -296,16 +417,27 @@
   function revealCoin() {
     phase = "coin";
     show("七枚徽章化為一枚扭蛋硬幣", "略過動畫", () => skip?.());
-    function draw(p) {
+    const start = performance.now();
+    function draw(p, time = 0) {
       background();
-      rect(0, 0, 480, 270, "#10221dbb");
-      rays(240, 133, 90, p * .4);
+      fillScene("#12222b86");
+      const cy = Math.round(H / 2);
+      rays(ctx, CX, cy, 142, time);
       const spin = clamp(p / .84);
       const bounce = p > .84 ? Math.sin((p - .84) / .16 * Math.PI) * .06 : 0;
-      coin(240, 133, 134 * (.18 + .82 * ease(spin) + bounce), 720 * ease(spin));
+      coin(CX, cy, 195 * (.18 + .82 * ease(spin) + bounce), 720 * ease(spin));
     }
-    animate(1400, draw, () => {
-      hold(() => draw(1));
+    animate(1400, p => draw(p, reduced.matches ? 0 : p * 1.4), () => {
+      phase = "coin-ready";
+      hold(() => draw(1, reduced.matches ? 0 : (performance.now() - start) / 1000));
+      if (!reduced.matches) {
+        const glow = () => {
+          if (phase !== "coin-ready") return;
+          render();
+          requestAnimationFrame(glow);
+        };
+        requestAnimationFrame(glow);
+      }
       show("七枚徽章化為一枚扭蛋硬幣", "投幣", () => {
         prepareAudio();
         insert();
@@ -340,16 +472,13 @@
     phase = "insert";
     show("硬幣正在滑入投幣口", "略過動畫", () => skip?.());
     animate(1050, p => {
-      machine();
+      machine(0, false, p > .83);
       const arc = ease(clamp(p / .78));
       const slot = clamp((p - .78) / .22);
-      if (p < .97) coin(mix(69, 277, arc), mix(176, 161, arc) - 66 * Math.sin(arc * Math.PI),
-        mix(62, 20, arc) * (1 - slot * .8), 780 * arc, mix(62, 12, arc) * (1 - slot * .9));
-      if (p > .82) {
-        ctx.globalAlpha = clamp((p - .82) * 9);
-        rays(277, 161, 12, 0);
-        ctx.globalAlpha = 1;
-      }
+      const slotX = CX + 63;
+      const slotY = machineY() + 234;
+      if (p < .98) coin(mix(29, slotX, arc), mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
+        mix(93, 39, arc) * (1 - slot * .76), 780 * arc, mix(93, 12, arc) * (1 - slot * .87));
     }, () => {
       ding();
       phase = "handle";
@@ -381,16 +510,30 @@
     prize = selected;
     phase = "drop";
     show("扭蛋從機器滾出來了", "略過動畫", () => skip?.());
+    const duration = 1690;
     const draw = p => {
-      machine();
-      if (p >= .45) rect(0, 0, 480, 270, "#10221d70");
-      const travel = ease(clamp((p - .35) / .65));
-      const roll = clamp(p / .35);
-      capsule(240 + 30 * Math.sin(roll * Math.PI * .8) * (1 - travel),
-        mix(215 + roll * 20, 132, travel) - Math.sin(travel * Math.PI) * 24,
-        Math.round(mix(12, 57, travel)), prize.colour);
+      const ms = p * duration;
+      const roll = ease(clamp(ms / 430));
+      const flight = clamp((ms - 830) / (duration - 830));
+      const travel = ease(flight);
+      const outlet = machineY() + 319;
+      machine(0, false, 0, ms < 300);
+      if (flight > 0) fillScene(`rgba(2, 5, 10, ${Math.min(.64, flight * 2)})`);
+      ctx.save();
+      if (ms < 300) {
+        ctx.beginPath();
+        ctx.rect(CX - 23, outlet - 35, 46, 36);
+        ctx.clip();
+      }
+      const x = CX + 9 * roll * (1 - travel) + 38 * Math.sin(flight * Math.PI);
+      const y = mix(outlet - 43 + roll * 24, capsuleY(), travel) - 41 * Math.sin(flight * Math.PI);
+      const radius = Math.round(mix(16 + 3 * roll, 68, travel));
+      if (ms >= 300 && flight === 0) oval(x, outlet - 1, 16, 3, "#221c26a9");
+      capsule(x, y, radius, prizeShell(), "both", (roll - travel) * .85);
+      ctx.restore();
+      if (ms < 300) paint(art.flap, CX - 26, machineY() + 285 - Math.round(5 * roll));
     };
-    animate(1100, draw, () => {
+    animate(duration, draw, () => {
       phase = "capsule";
       hold(() => draw(1));
       show("扭蛋已經掉出來了", "點一下打開", openCapsule);
@@ -401,24 +544,28 @@
   function openCapsule() {
     phase = "opening";
     show("打開扭蛋", "略過動畫", () => skip?.());
-    animate(1050, p => {
+    animate(1650, p => {
       machine();
-      rect(0, 0, 480, 270, "#10221da0");
-      if (p < .32) {
-        capsule(240 + 6 * Math.sin(p / .32 * tau * 2), 132, 57, prize.colour);
+      fillScene("rgba(2, 5, 10, .64)");
+      const cy = capsuleY();
+      if (p < .26) {
+        const shake = Math.sin(p / .26 * tau * 2);
+        capsule(CX + 8 * shake, cy, 68, prizeShell(), "both", shake * .09);
         return;
       }
-      const t = ease((p - .32) / .68);
-      rays(240, 125, 62, t);
-      particles(240, 124, t);
-      capsule(240, 143, 57, prize.colour, true);
-      const x = mix(240, 342, t);
-      const y = mix(141, 189, t) - Math.sin(t * Math.PI) * 91;
-      ctx.save();
-      ctx.translate(Math.round(x), Math.round(y));
-      ctx.rotate(t * 3.4);
-      capsule(0, 0, 57, prize.colour, true, true);
-      ctx.restore();
+      const t = (p - .26) / .74;
+      const rise = ease(t);
+      const py = cy - 16 - rise * 101;
+      rays(ctx, CX, py, 38 + 71 * rise, t * 2);
+      particles(CX, cy - 12, rise);
+      const x = CX + t * 230;
+      const y = cy - 245 * Math.sin(t * Math.PI) + (H - cy + 100) * t ** 3;
+      capsule(x, y, 68, prizeShell(), "top", t * 5);
+      ctx.globalAlpha = 1 - clamp((t - .12) / .59);
+      capsule(CX - t * 12, cy + t * t * 177, 68, prizeShell(), "bottom", -.18 * t);
+      ctx.globalAlpha = 1;
+      const size = 20 + rise * 122;
+      paint(prizeImages.get(prize.image), CX - size / 2, py - size / 2, size, size);
     }, showPrize);
   }
 
@@ -430,6 +577,25 @@
     get("again").disabled = !dev;
     show("祭典扭蛋已開啟");
     award.showModal();
+    const effects = get("prize-effects");
+    const fx = effects.getContext("2d");
+    const origin = performance.now();
+    function confetti(now) {
+      if (!award.open) return;
+      const t = reduced.matches ? 0 : (now - origin) / 1000;
+      fx.clearRect(0, 0, effects.width, effects.height);
+      rays(fx, 110, 85, 66, t);
+      const paper = ["#f3bf67", "#ee8d79", "#8dbda5", "#9bc5dc", "#ffe0a0"];
+      for (let i = 0; i < 31; i++) {
+        const y = (i * 47 + t * (34 + i % 5 * 7)) % 170;
+        const x = (i * 73 + 13 + Math.sin(t * 2 + i) * 9) % 220;
+        fx.fillStyle = paper[i % paper.length];
+        fx.fillRect(Math.round(x), Math.round(y), 3 + i % 4, 3 + i % 3);
+      }
+      if (!reduced.matches) effectFrame = requestAnimationFrame(confetti);
+    }
+    cancelAnimationFrame(effectFrame);
+    confetti(origin);
     get("accept").focus({ preventScroll: true });
   }
 
@@ -465,7 +631,8 @@
   loadBadges();
 
   const jumps = { fusion, coin: revealCoin, insert, capsule: drop, prize: () => { prize = rollPrize(); showPrize(); } };
-  Promise.all([art.background, art.machine, art.placeholders, ...art.coin].map(img => img.decode())).then(() => {
+  Promise.all([art.background, art.wideBackground, art.machine, art.glass, art.reflection, art.flap, art.placeholders,
+    ...art.coin, ...art.shells, ...prizeImages.values()].map(img => img.decode())).then(() => {
     const completed = chapters.filter((_, i) => read(`bainian-chapter-0${i + 1}`) === "done").length;
     const stored = read(storageKey);
     hold(() => machine(0, !dev && completed !== 7));
