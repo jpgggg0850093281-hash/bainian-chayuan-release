@@ -1,10 +1,8 @@
-/* Identical toolbar containment for Chapters 1 and 2. */
-main .scene-controls{padding:4px 6px;box-sizing:border-box;flex-wrap:wrap}
-main .scene-controls>.weather,main .scene-controls>.scene-utilities{flex:0 0 auto;max-width:100%}
-main .scene-controls .scene-utilities{flex-wrap:wrap}
-@media(max-width:820px),(max-height:500px) and (pointer:coarse){
- main .scene-controls{inset-inline:0;width:max-content;max-width:calc(100% - 24px);margin-inline:auto;flex-direction:column;align-items:center;gap:4px}
-}
-@media(max-width:360px){
- main .scene-controls .scene-utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Chapters 1 and 2 keep all seven controls in one horizontal row. */
+main .scene-controls{box-sizing:border-box;inset-inline:clamp(12px,4.5vw,76px);width:auto;max-width:none;margin-inline:0;padding:4px 6px;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:.4rem;overflow-x:auto;overflow-y:hidden;pointer-events:auto;scrollbar-width:thin}
+main .scene-controls>.weather,main .scene-controls>.scene-utilities{flex:0 0 auto;max-width:none}
+main .scene-controls .scene-utilities{display:flex;flex-wrap:nowrap}
+@media(max-width:820px){
+ main .scene-controls{inset-inline:12px}
+ main .scene-controls button{padding-inline:.35rem}
 }
