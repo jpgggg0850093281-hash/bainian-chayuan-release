@@ -519,13 +519,22 @@
     phase = "fusion";
     show("七枚徽章正在融合", "略過動畫", () => skip?.());
     sfx("merge", { volume: .7 });
-    animate(2000, p => ring(p, true), revealCoin);
+    let flash = false;
+    animate(2000, p => {
+      if (!flash && p >= .87) {
+        flash = true;
+        sfx("coin-shine", { volume: .6 });
+      }
+      ring(p, true);
+    }, () => {
+      if (!flash) sfx("coin-shine", { volume: .6 });
+      revealCoin();
+    });
   }
 
   function revealCoin() {
     phase = "coin";
     show("七枚徽章化為一枚扭蛋硬幣", "略過動畫", () => skip?.());
-    sfx("coin-shine", { volume: .6 });
     function draw(p, time = 0) {
       background();
       fillScene("#12222b86");
@@ -698,10 +707,14 @@
     prize = selected;
     phase = "drop";
     show("扭蛋從機器滾出來了", "略過動畫", () => skip?.());
-    sfx("capsule-drop", { volume: .8 });
+    let landed = false;
     const duration = 1690;
     const draw = p => {
       const ms = p * duration;
+      if (!landed && ms >= 280) {
+        landed = true;
+        sfx("capsule-drop", { volume: .8 });
+      }
       const roll = ease(clamp(ms / 430));
       const flight = clamp((ms - 830) / (duration - 830));
       const travel = ease(flight);
@@ -723,6 +736,8 @@
       if (ms < 300) paint(art.flap, CX - 26, machineY() + 285 - Math.round(5 * roll));
     };
     animate(duration, draw, () => {
+      if (!landed) sfx("capsule-drop", { volume: .8 });
+      landed = true;
       phase = "capsule";
       const start = performance.now();
       hold(() => {
@@ -774,7 +789,10 @@
       ctx.globalAlpha = 1;
       const size = 20 + rise * 122;
       paint(prizeImages.get(prize.image), CX - size / 2, py - size / 2, size, size);
-    }, showPrize);
+    }, () => {
+      if (!popped) sfx("capsule-open", { volume: .8 });
+      showPrize();
+    });
   }
 
   function showPrize() {
