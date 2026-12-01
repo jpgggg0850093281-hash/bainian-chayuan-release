@@ -20,7 +20,7 @@
   function savePosition(){if(audio.src&&Number.isFinite(audio.currentTime))write('sessionStorage',positionKey,String(audio.currentTime));}
   async function play(){
     if(!enabled||!interacted||pending||!audio.paused||document.hidden)return;
-    if(!audio.src)audio.src=new URL('tea-house.mp3',root).href;
+    if(!audio.src)audio.src=new URL('tea-house-soft.mp3',root).href;
     pending=true;
     try{await audio.play();}catch{/* A blocked or failed play remains available on the button. */}
     finally{pending=false;update();}
