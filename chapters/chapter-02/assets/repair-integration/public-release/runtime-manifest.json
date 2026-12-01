@@ -160,19 +160,19 @@
     "sha256": "1a811a52f673d58873585b10e911279b561f8e186b8036f32ebca43f128b7dc1"
   },
   {
-    "path": "chapters/chapter-02/assets/wheel-v8-clean-edge-review/player.js",
-    "bytes": 1931,
-    "sha256": "8c2ede465db0ff652f95caccf45f8e167ba52d0c962d9c6e24c05155ad7da102"
+    "path": "chapters/chapter-02/assets/wheel-v8-background-fast-review/player.js",
+    "bytes": 2021,
+    "sha256": "9054d88ec1a649d98130d56915ff2ce43cbeda078fb0f3111264b10e4daa0e1a"
   },
   {
-    "path": "chapters/chapter-02/assets/wheel-v8-clean-edge-review/wheel-v8-clean-edges-open.mp4",
-    "bytes": 2887367,
-    "sha256": "00a96c9ca278473e84ca5459418ae4b1ac253a3b29c0b3b58a594318ece3f054"
+    "path": "chapters/chapter-02/assets/wheel-v8-background-fast-review/wheel-close-one-turn.mp4",
+    "bytes": 424122,
+    "sha256": "36800affbf9b579608a6aa0d3dd3e117e7399b49086a5da3121b08ca3490c9a9"
   },
   {
-    "path": "chapters/chapter-02/assets/wheel-v8-clean-edge-review/wheel-v8-clean-edges.mp4",
-    "bytes": 2844352,
-    "sha256": "00d930fc48fa38b5a63d38c193630437a0f5c8ca1cdde05f04df353afe7f7ceb"
+    "path": "chapters/chapter-02/assets/wheel-v8-background-fast-review/wheel-open-one-turn.mp4",
+    "bytes": 424495,
+    "sha256": "2679fa2bb853b8cbc4c8455219168d13d1b4313e955f8a6f21d79e6c3102593a"
   },
   {
     "path": "chapters/chapter-02/chapter-water-motion.js",
@@ -186,13 +186,13 @@
   },
   {
     "path": "chapters/chapter-02/chapter.js",
-    "bytes": 39207,
-    "sha256": "958b991fe6f6be03d3d429d5f0be364120a9ae4c062bffa4f433fab7df064dec"
+    "bytes": 39215,
+    "sha256": "5b1a4abc64b8be0fc013021d511f514e533817607c0a60c081eee5912f1a7a06"
   },
   {
     "path": "chapters/chapter-02/index.html",
-    "bytes": 5642,
-    "sha256": "af7ab09f1044be286bbcf830e082c237155d8541e102503e3630ca1c29a40a05"
+    "bytes": 5641,
+    "sha256": "4ee401f52c921742e23e2d75aed9286ce8d39696717281bda704717f218f3b5c"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/prototype.css",
@@ -231,7 +231,7 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair.html",
-    "bytes": 5201,
-    "sha256": "90ed6dc5e509fac4d345464607093a0cc96937aa8d807afd842114a96c334745"
+    "bytes": 5214,
+    "sha256": "45559088eef89918fd209648eafc0a707144f235cc7ae44785db85a75e21ecfb"
   }
 ]

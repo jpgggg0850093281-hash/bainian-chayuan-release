@@ -1,0 +1,41 @@
+{
+  "normal_and_half_speed": [
+    {
+      "rate": 1,
+      "duration": 1.533333,
+      "elapsed": 1.5543000000715255,
+      "frames": 43,
+      "width": 480,
+      "height": 270,
+      "direction": "close"
+    },
+    {
+      "rate": 0.5,
+      "duration": 1.533333,
+      "elapsed": 3.1205,
+      "frames": 46,
+      "width": 480,
+      "height": 270,
+      "direction": "close"
+    },
+    {
+      "rate": 1,
+      "duration": 1.533333,
+      "elapsed": 1.543399999976158,
+      "frames": 39,
+      "width": 480,
+      "height": 270,
+      "direction": "open"
+    },
+    {
+      "rate": 0.5,
+      "duration": 1.533333,
+      "elapsed": 3.120600000023842,
+      "frames": 46,
+      "width": 480,
+      "height": 270,
+      "direction": "open"
+    }
+  ],
+  "console_errors": []
+}

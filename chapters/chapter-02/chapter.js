@@ -333,7 +333,7 @@ async function createScene() {
   repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
     if(task==='repair'){
-      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=demo-final-v8-1';
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=wheel-background-fast-4';
       if(!repairDemo.open)repairDemo.showModal();return;
     }
     if (valve.open) return;
