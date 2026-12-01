@@ -436,6 +436,7 @@
     let frame;
     function finish() {
       if (skip !== finish) return;
+      if (performance.now() - origin < (quiet ? 180 : duration) - 40) stopSounds();
       cancelAnimationFrame(frame);
       skip = null;
       draw(1);
@@ -508,6 +509,7 @@
       const index = Math.min(6, Math.floor(arrival * 7));
       if (index !== last) {
         status.textContent = chapters[index].join("・");
+        sfx("badge-pop", { rate: 2 ** ([0, 2, 4, 5, 7, 9, 11][index] / 12), volume: .7 });
         last = index;
       }
     }, fusion);
@@ -516,12 +518,14 @@
   function fusion() {
     phase = "fusion";
     show("七枚徽章正在融合", "略過動畫", () => skip?.());
+    sfx("merge", { volume: .7 });
     animate(2000, p => ring(p, true), revealCoin);
   }
 
   function revealCoin() {
     phase = "coin";
     show("七枚徽章化為一枚扭蛋硬幣", "略過動畫", () => skip?.());
+    sfx("coin-shine", { volume: .6 });
     function draw(p, time = 0) {
       background();
       fillScene("#12222b86");
@@ -546,24 +550,99 @@
     }
   }
 
-  function ding() {
-    if (audio?.state !== "running") return;
-    const tone = audio.createOscillator();
-    const gain = audio.createGain();
-    const t = audio.currentTime;
-    tone.frequency.value = 1330;
-    gain.gain.setValueAtTime(.1, t);
-    gain.gain.exponentialRampToValueAtTime(.001, t + .22);
-    tone.connect(gain).connect(audio.destination);
-    tone.start(t);
-    tone.stop(t + .23);
+  // Gacha sound effects, played on animation events. Buffers are decoded ahead of time so the first
+  // badge pop is not late; when fetch is unavailable (file://) plain <audio> elements are used instead.
+  // Muted together with the site music switch (bainian-bgm-preference = "off").
+  const SFX = ["badge-pop", "merge", "coin-shine", "coin-insert", "crank", "rattle",
+    "capsule-drop", "capsule-open", "prize", "button"];
+  const sfxUrl = name => `assets/sfx/gacha-${name}.mp3`;
+  const sfxBuffers = new Map();
+  const sfxFallback = new Map();
+  const sfxPlaying = new Set();
+
+  function preloadSounds() {
+    const Offline = window.OfflineAudioContext ?? window.webkitOfflineAudioContext;
+    for (const name of SFX) {
+      const fallback = () => {
+        const element = new Audio(sfxUrl(name));
+        element.preload = "auto";
+        sfxFallback.set(name, element);
+      };
+      if (!Offline || location.protocol === "file:") {
+        fallback();
+        continue;
+      }
+      fetch(sfxUrl(name))
+        .then(response => response.ok ? response.arrayBuffer() : Promise.reject())
+        .then(data => new Promise((resolve, reject) => new Offline(1, 1, 44100).decodeAudioData(data, resolve, reject)))
+        .then(buffer => sfxBuffers.set(name, buffer))
+        .catch(fallback);
+    }
+  }
+
+  function sfx(name, { rate = 1, volume = .8, length } = {}) {
+    if (read("bainian-bgm-preference") === "off") return;
+    const buffer = sfxBuffers.get(name);
+    if (buffer && audio && audio.state !== "closed") {
+      if (audio.state !== "running") {
+        audio.resume().then(() => sfx(name, { rate, volume, length })).catch(() => {});
+        return;
+      }
+      const source = audio.createBufferSource();
+      const gain = audio.createGain();
+      const t = audio.currentTime;
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      gain.gain.setValueAtTime(volume, t);
+      source.connect(gain).connect(audio.destination);
+      source.addEventListener("ended", () => sfxPlaying.delete(source));
+      sfxPlaying.add(source);
+      source.start(t);
+      if (length) {
+        gain.gain.setValueAtTime(volume, t + length - .08);
+        gain.gain.linearRampToValueAtTime(0, t + length);
+        source.stop(t + length + .01);
+      }
+      return;
+    }
+    const template = sfxFallback.get(name);
+    if (!template) return;
+    const element = template.cloneNode();
+    element.volume = volume;
+    element.preservesPitch = element.mozPreservesPitch = element.webkitPreservesPitch = false;
+    element.playbackRate = rate;
+    const stop = { stop: () => { element.pause(); sfxPlaying.delete(stop); } };
+    element.addEventListener("ended", () => sfxPlaying.delete(stop));
+    if (length) setTimeout(stop.stop, length * 1000);
+    sfxPlaying.add(stop);
+    element.play().catch(() => sfxPlaying.delete(stop));
+  }
+
+  function stopSounds() {
+    for (const source of sfxPlaying) {
+      try { source.stop(); } catch { /* already stopped */ }
+    }
+    sfxPlaying.clear();
+  }
+
+  function duckMusic(seconds) {
+    const music = document.getElementById("game-background-music");
+    if (!music || music.paused) return;
+    const volume = music.volume;
+    music.volume = volume * .4;
+    setTimeout(() => { music.volume = volume; }, seconds * 1000);
   }
 
   function insert() {
     if (phase !== "coin-ready" && !(dev && params.get("step") === "insert")) return;
     phase = "insert";
     show("硬幣正在滑入投幣口", "略過動畫", () => skip?.());
+    let clink = false;
     animate(1050, p => {
+      if (!clink && p >= .78) {
+        clink = true;
+        sfx("coin-insert", { volume: .8 });
+      }
       machine(0, false, p > .83);
       const arc = ease(clamp(p / .78));
       const slot = clamp((p - .78) / .22);
@@ -583,7 +662,7 @@
         ctx.restore();
       }
     }, () => {
-      ding();
+      if (!clink) sfx("coin-insert", { volume: .8 });
       waitForMachineInput("handle");
     });
   }
@@ -592,7 +671,15 @@
     if (phase !== "handle") return;
     phase = "turn";
     show("扭蛋正在翻滾", "略過動畫", () => skip?.());
-    animate(900, p => machine(ease(p)), drop);
+    sfx("crank", { volume: .85 });
+    let tumble = false;
+    animate(900, p => {
+      if (!tumble && p >= .5) {
+        tumble = true;
+        sfx("rattle", { volume: .45, length: .45 });
+      }
+      machine(ease(p));
+    }, drop);
   }
 
   function drop() {
@@ -611,6 +698,7 @@
     prize = selected;
     phase = "drop";
     show("扭蛋從機器滾出來了", "略過動畫", () => skip?.());
+    sfx("capsule-drop", { volume: .8 });
     const duration = 1690;
     const draw = p => {
       const ms = p * duration;
@@ -659,7 +747,12 @@
     if (phase !== "capsule") return;
     phase = "opening";
     show("打開扭蛋", "略過動畫", () => skip?.());
+    let popped = false;
     animate(1650, p => {
+      if (!popped && p >= .26) {
+        popped = true;
+        sfx("capsule-open", { volume: .8 });
+      }
       machine();
       fillScene("rgba(2, 5, 10, .64)");
       const cy = capsuleY();
@@ -691,6 +784,8 @@
     get("prize-description").textContent = prize.description;
     show("祭典扭蛋已開啟");
     award.showModal();
+    sfx("prize", { volume: .75 });
+    duckMusic(2);
     const effects = get("prize-effects");
     const fx = effects.getContext("2d");
     const origin = performance.now();
@@ -731,18 +826,22 @@
     prepareAudio();
     insert();
   });
+  action.addEventListener("click", () => sfx("button", { volume: .5 }));
   get("start").addEventListener("click", () => {
     prepareAudio();
+    sfx("button", { volume: .5 });
     announcement.close();
     intro();
   });
   get("accept").addEventListener("click", () => {
+    sfx("button", { volume: .5 });
     award.close();
     finishStored(prize.id);
   });
   addEventListener("resize", resize);
   resize();
   loadBadges();
+  preloadSounds();
 
   const jumps = { fusion, coin: revealCoin, insert, capsule: drop, prize: () => { prize = rollPrize(); showPrize(); } };
   Promise.all([art.background, art.wideBackground, art.machine, art.glass, art.reflection, art.flap, art.placeholders,
