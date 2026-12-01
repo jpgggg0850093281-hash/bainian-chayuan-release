@@ -1,0 +1,19 @@
+{
+  "size": [
+    640,
+    180
+  ],
+  "source": "assets/game/harvest-grip-clean.png",
+  "edited_bbox": [
+    184,
+    23,
+    212,
+    138
+  ],
+  "changed_pixels": 320,
+  "outside_bbox_pixel_identical": true,
+  "fingers_cuff_and_sleeve_unchanged": true,
+  "max_edge_step_before": 16,
+  "max_edge_step_after": 2,
+  "source_sha256": "4673f884816e894a93fdff69493530415abc5991ee46233032eaabec17201feb"
+}
