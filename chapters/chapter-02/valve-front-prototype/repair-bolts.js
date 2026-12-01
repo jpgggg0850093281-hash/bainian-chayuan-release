@@ -7,11 +7,14 @@
   const root = '../assets/closeup/front-flange-plain-review/';
   const width = 400, height = 352;
   const zoom = 2, center = {x:200,y:176};
+  const padding = {x:200,y:176};
   const zoomPoint = (value,axis) => center[axis] + (value-center[axis])*zoom;
   const stage = document.createElement('div'); stage.className = 'locking-stage';
+  stage.classList.add('bolt-stage');stage.dataset.canvasWidth='800';stage.dataset.canvasHeight='704';
+  stage.style.setProperty('--canvas-width','800px');stage.style.setProperty('--canvas-height','704px');
   stage.style.setProperty('--flange-zoom',zoom);
   stage.dataset.flangeZoom=String(zoom);
-  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+  const canvas = document.createElement('canvas'); canvas.width = 800; canvas.height = 704;
   canvas.setAttribute('aria-label', '法蘭正面，依照 1、3、2、4 對角鎖緊');
   stage.append(canvas); oldArt.hidden = true; oldArt.after(stage);
   popup.classList.add('locking-active');
@@ -24,6 +27,7 @@
   let mode="remove";
   let plan, images, buttons = [], complete = [], active = null, busy = false, generation = 0;
   function update() {
+    stage.dataset.activeBolt=active?String(active):'';
     const expected = plan.order[complete.length];
     buttons.forEach((button, i) => {
       button.disabled = busy || expected !== i + 1;
@@ -36,8 +40,9 @@
     popup.querySelector('footer span').textContent = `${mode === "remove" ? "已拆下" : "已鎖緊"} ${complete.length} / 4`;
   }
   function draw(frame = null) {
-    context.clearRect(0, 0, width, height);
+    context.clearRect(0, 0, canvas.width, canvas.height);
     context.save();
+    context.translate(padding.x,padding.y);
     context.translate(center.x,center.y); context.scale(zoom,zoom); context.translate(-center.x,-center.y);
     context.drawImage(images.base,0,0);
     plan.bolt_centers.forEach(([x,y], i) => {
@@ -118,7 +123,7 @@
     plan = data; images = {base:clearBase, heads, hand};
     plan.bolt_centers.forEach(([x,y], i) => {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'lock-hit';
-      button.style.left = `calc((${zoomPoint(x,'x')}px - var(--lock-offset)) * var(--lock-scale))`; button.style.top = `calc(${zoomPoint(y,'y')}px * var(--lock-scale))`;
+      button.style.left = `calc((${zoomPoint(x,'x')+padding.x}px - var(--lock-offset)) * var(--lock-scale))`; button.style.top = `calc((${zoomPoint(y,'y')+padding.y}px - var(--view-offset-y,0px)) * var(--lock-scale))`;
       const label = document.createElement('span'); label.textContent = i + 1; button.append(label);
       button.addEventListener('click', () => select(i + 1)); stage.append(button); buttons.push(button);
     });

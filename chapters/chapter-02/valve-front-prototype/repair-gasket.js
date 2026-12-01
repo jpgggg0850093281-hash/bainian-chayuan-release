@@ -4,12 +4,13 @@
   const root='../assets/closeup/side-pry-gasket-scale-review/';
   popup.classList.add('locking-active','gasket-storyboard');old.hidden=true;popup.querySelector('.structure-note').hidden=true;
   const stage=document.createElement('div');stage.className='locking-stage';stage.style.setProperty('--flange-zoom',2);
-  const canvas=document.createElement('canvas');canvas.width=400;canvas.height=352;stage.append(canvas);old.after(stage);stage.hidden=true;
+  stage.dataset.canvasWidth='800';stage.dataset.canvasHeight='704';stage.style.setProperty('--canvas-width','800px');stage.style.setProperty('--canvas-height','704px');
+  const canvas=document.createElement('canvas');canvas.width=800;canvas.height=704;stage.append(canvas);old.after(stage);stage.hidden=true;
   const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
   const labels=[];
   for(const [i,[x,y]] of [[122,98],[278,98],[278,254],[122,254]].entries()){
     const b=document.createElement('button');b.type='button';b.disabled=true;b.className='lock-hit'+(i===0?' expected':'');
-    b.style.left=`calc((${x}px - var(--lock-offset)) * var(--lock-scale))`;b.style.top=`calc(${y}px * var(--lock-scale))`;
+    b.style.left=`calc((${x+200}px - var(--lock-offset)) * var(--lock-scale))`;b.style.top=`calc((${y+176}px - var(--view-offset-y,0px)) * var(--lock-scale))`;
     const label=document.createElement('span');label.textContent=i+1;b.append(label);stage.append(b);labels.push(b);
   }
   const replay=document.createElement('button');replay.type='button';replay.textContent='重播';
@@ -39,7 +40,7 @@
   }
   function renderAt(seconds){
     if(!images)return;current=Math.max(0,Math.min(duration,seconds));const t=current;
-    ctx.clearRect(0,0,400,352);let phase=0,gap=0,drop=0,tool=null;
+    ctx.clearRect(0,0,800,704);ctx.save();ctx.translate(200,176);ctx.beginPath();ctx.rect(0,0,400,352);ctx.clip();let phase=0,gap=0,drop=0,tool=null;
     if(t<.35)bareFront();
     else if(t<.65){phase=1;const p=ease((t-.35)/.3);ctx.save();ctx.globalAlpha=1-p;bareFront();ctx.restore();ctx.save();ctx.globalAlpha=p;joint(0);ctx.restore();}
     else if(t<1.25){phase=2;joint(0);const p=ease((t-.65)/.6);bar(0,-24*(1-p));tool=-90;}
@@ -52,7 +53,7 @@
     else if(t<5.3){phase=6;gap=3*(1-ease((t-4.85)/.45));joint(gap,'new');}
     else if(t<5.7){phase=7;const p=ease((t-5.3)/.4);ctx.save();ctx.globalAlpha=1-p;joint(0,'new');ctx.restore();ctx.save();ctx.globalAlpha=p;bareFront();ctx.restore();}
     else {phase=7;const p=ease((t-5.7)/.35);bareFront();ctx.save();ctx.globalAlpha=p;ctx.drawImage(images.ready,0,0);ctx.restore();}
-    labels.forEach(b=>{b.hidden=t<6.05;});
+    ctx.restore();labels.forEach(b=>{b.hidden=t<6.05;});
     document.querySelector('#popup-title').textContent=captions[phase][0];
     document.querySelector('#popup-description').textContent=captions[phase][1];
     footer.querySelector('span').textContent=t>=6.05?'準備鎖緊':'修理中';

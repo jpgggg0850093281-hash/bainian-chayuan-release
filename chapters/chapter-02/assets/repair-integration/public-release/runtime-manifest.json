@@ -15,16 +15,6 @@
     "sha256": "3a84c4a685755397602d5ba1d14999c811e9282474364a51b547e90882bf3535"
   },
   {
-    "path": "chapters/chapter-02/assets/badges/ch02-water-keeper/front.png",
-    "bytes": 59967,
-    "sha256": "fd5d0f46931686ac937d022d1be64666c602bed20080007c3b2df9608b1532fc"
-  },
-  {
-    "path": "chapters/chapter-02/assets/badges/ch02-water-keeper/preview.mp4",
-    "bytes": 63245,
-    "sha256": "aefcb09108ea581520ca9be13a7a3bd5899b5df4897759549a87df76de225fcd"
-  },
-  {
     "path": "chapters/chapter-02/assets/badges/ch02-water-keeper/sprite.png",
     "bytes": 322963,
     "sha256": "bb890abc1cb2beda4164f51e525016df150f737855777208748c3b7d6e18953a"
@@ -176,23 +166,23 @@
   },
   {
     "path": "chapters/chapter-02/chapter-water-motion.js",
-    "bytes": 3121,
-    "sha256": "328633d5082a9ea9e838c2fe080baf6c48b2fb066b45cd4c9e1d5e9ac55a5470"
+    "bytes": 4850,
+    "sha256": "91af9aab89a4d81ce28cc7dc2acbf7feda21341e33249f486b2932163a1c94ea"
   },
   {
     "path": "chapters/chapter-02/chapter.css",
-    "bytes": 2036,
-    "sha256": "f8e2ba1c5976adc3cb7044067b7721b1ffcbb265c1d84e5273d3f003c056f0af"
+    "bytes": 3871,
+    "sha256": "c24e187dff87018f01c09c1b459ef10d14cc027e432ec2d8a9090e806eaa989b"
   },
   {
     "path": "chapters/chapter-02/chapter.js",
-    "bytes": 39696,
-    "sha256": "fed8cf038e066457b2059ce868ac60a2fd422dd58f80134d9d2dffe79cc6f2fd"
+    "bytes": 42526,
+    "sha256": "cfe6a275c5c9f7a34785f932714fa3d27c4d424caa69a9c2bbdeb37fea48dc28"
   },
   {
     "path": "chapters/chapter-02/index.html",
-    "bytes": 5643,
-    "sha256": "b8720e7cfe7b46e55af4f478a44d0217aaf04eb0f914e955be42fe89d706d2cf"
+    "bytes": 5636,
+    "sha256": "d7ff8b9c8b2a89d3c01291dbb00cf8bcd738fc27a301cb27a174e5186d41473b"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/completion.css",
@@ -211,8 +201,8 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-bolts.js",
-    "bytes": 8659,
-    "sha256": "4598c5a8a5c892a8cc6a2736d598e114c828af5eba7781987a7109ee49fcacd8"
+    "bytes": 9060,
+    "sha256": "ff0495609c9eb69cedeb847432968e8076e5eac90688bd4500ef467900ebe168"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-flow.js",
@@ -221,13 +211,13 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-gasket.js",
-    "bytes": 5888,
-    "sha256": "edad0a5f82133f36833d0503d5d5fcf9c229a024a239964df6979e63ce510967"
+    "bytes": 6192,
+    "sha256": "a12490a0fc20e64672ced64359068326164bdab83485a75c4bd8e0f7db9321d4"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-layout.js",
-    "bytes": 1193,
-    "sha256": "b2c574aa9a2d576f295c0e0c39d927df6a2cfffa727a0132174303eef924d2a4"
+    "bytes": 2410,
+    "sha256": "9fb01b11c3d0b607f058b9ece77b27508260071bd6bf061eede7e04a3a984dc5"
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair-water.js",
@@ -236,7 +226,12 @@
   },
   {
     "path": "chapters/chapter-02/valve-front-prototype/repair.html",
-    "bytes": 5357,
-    "sha256": "4804b89381c870d64683a4162247c31df8a56a7e65e0899da3b492b53e3e1a15"
+    "bytes": 5444,
+    "sha256": "36d6428a74a9cf3794580a1f845fa90b8adf5571fca5c27e5c7956584eb9c14b"
+  },
+  {
+    "path": "chapters/chapter-02/valve-front-prototype/wider-view.css",
+    "bytes": 1862,
+    "sha256": "a32476a595acd8c08fdff0af02a172a877b70b3c9475c4fb288bbb887dd2bf5d"
   }
 ]

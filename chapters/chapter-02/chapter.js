@@ -90,6 +90,17 @@ async function createScene() {
   let suppressRoadClickUntil = 0;
   let task = "intro";
   let saved = false;
+  let irrigationQuizActive=false,irrigationQuizIndex=0,quizAwardTimer;
+  const irrigationQuestions=[
+    {question:"灌溉時發現水管接縫漏水，應該先做什麼？",choices:[
+      {text:"先關閘止水，再修好接縫",correct:true,feedback:"答對了！先止水再修漏，水才不會一直白白流掉。"},
+      {text:"把閘門開得更大",feedback:"開得更大會讓更多水從接縫流失。先關閘止水，再修理喔。"},
+      {text:"先不管，繼續灌溉",feedback:"漏水放著不管，水還沒到茶樹就浪費了。先關閘修漏水。"}]},
+    {question:"怎樣灌溉茶園，才比較不會浪費水？",choices:[
+      {text:"每天固定開到最大水量",feedback:"水多不一定比較好，要看土壤乾濕和茶樹需要，避免過量灌溉。"},
+      {text:"依土壤乾濕和茶樹需水量補水",correct:true,feedback:"答對了！按需要補水，讓茶樹喝得到，也不會白白浪費。"},
+      {text:"下過雨就再也不用灌溉",feedback:"下過雨也要繼續觀察土壤和茶樹，不能從此都不補水。"}]}
+  ];
   let waterSummary = "";
 
   const places = [
@@ -123,6 +134,8 @@ async function createScene() {
   }
 
   function panel(speaker, line, actions = [], focus = true) {
+    chapterPanel.classList.toggle('irrigation-quiz',speaker.startsWith('阿仁伯・守水小問答'));
+    chapterPanel.classList.toggle('chapter-ending',speaker==='第二章完成・守水人');
     panelSpeaker.textContent = speaker;
     panelLine.textContent = line;
     controls.replaceChildren();
@@ -219,13 +232,14 @@ async function createScene() {
   }
 
   function showChapterEnding() {
-    panel("第二章完成・守水人", waterSummary + "\n\n阿仁伯：「水管修好了，水就不會白白流掉。辛苦了！」", [
+    panel("第二章完成・守水人", waterSummary + "\n阿仁伯：「水管修好了，水就不會白白流掉。辛苦了！」", [
       { label: "再玩一次", run: restartChapter },
       { label: "查看紀念幣", run: showCoinBook },
     ]);
   }
 
   function restartChapter() {
+    clearTimeout(quizAwardTimer);irrigationQuizActive=false;irrigationQuizIndex=0;
     repairFrame.removeAttribute('src');
     waterSummary = "";
     actor.x = .46; actor.y = .77; actor.facing = "front"; viewCenter = .51;
@@ -233,7 +247,31 @@ async function createScene() {
   }
 
   function report() {
+    if(task!=="report")return;
+    if(!irrigationQuizActive){irrigationQuizActive=true;irrigationQuizIndex=0;}
+    showIrrigationQuestion();
+  }
+
+  function showIrrigationQuestion(){
+    const index=irrigationQuizIndex,q=irrigationQuestions[index];let answered=false;
+    panel(`阿仁伯・守水小問答（${index+1}／2）`,q.question,q.choices.map(choice=>({label:choice.text,run:()=>{
+      if(answered||task!=="report")return;
+      if(!choice.correct){panelLine.textContent=q.question+"\n"+choice.feedback;chapterPanel.dataset.quizFeedback='retry';return;}
+      answered=true;chapterPanel.dataset.quizFeedback='correct';
+      if(index===0){
+        panel('阿仁伯・守水小問答（1／2）',choice.feedback,[{label:'下一題',run:()=>{irrigationQuizIndex=1;showIrrigationQuestion();}}]);
+      }else{
+        const award=()=>{clearTimeout(quizAwardTimer);finishReport();};
+        panel('阿仁伯・守水小問答（2／2）',choice.feedback+"\n\n兩題都答對了，準備收下「守水人」紀念幣！",[{label:'領取紀念幣',run:award}]);
+        quizAwardTimer=setTimeout(award,2000);
+      }
+    }})));
+    chapterPanel.dataset.quizQuestion=String(index+1);delete chapterPanel.dataset.quizFeedback;
+  }
+
+  function finishReport() {
     if (task !== "report") return;
+    irrigationQuizActive=false;
     saved = true;
     try {
       localStorage.setItem(storageKey, "done");
@@ -345,7 +383,7 @@ async function createScene() {
   repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
     if(task==='repair'){
-      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=completion-holes-ending-5';
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=width-only-gate-quiz-7';
       if(!repairDemo.open)repairDemo.showModal();return;
     }
     if (valve.open) return;
@@ -535,6 +573,7 @@ async function createScene() {
     [[400, 113], [408, 113], [403, 117], [397, 122], [390, 127], [380, 129], [382, 125], [389, 122], [392, 116]],
     [[371, 144], [379, 146], [390, 146], [395, 155], [410, 158], [437, 164], [443, 170], [432, 170], [411, 165], [392, 163], [375, 157]],
     [[424, 187], [445, 187], [452, 191], [459, 194], [470, 201], [479, 207], [479, 222], [455, 215], [451, 207], [442, 199], [431, 193]]
+    ,[[420,168],[446,169],[448,190],[421,191]]
   ];
   function clipWater(mask) {
     waterPaint.beginPath();
@@ -908,7 +947,7 @@ async function createScene() {
   } catch {
     // The chapter can run without local storage.
   }
-  window.chapterTwoMotionReview={at(seconds){setPaused(true);elapsed=seconds;lastWaterTick=-1;render();return {waterPaths:naturalWater.paths,wheelSeconds:naturalWater.wheelSeconds,projection:sceneProjection,world:[width,height]};}};
+  window.chapterTwoMotionReview={at(seconds){setPaused(true);elapsed=seconds;lastWaterTick=-1;render();return {waterPaths:naturalWater.paths,wheelSeconds:naturalWater.wheelSeconds,gateRemoved:naturalWater.gateRemoved,gatePixelCount:naturalWater.gatePixelCount,projection:sceneProjection,world:[width,height]};}};
   updateCoins();
   advance("intro");
   resize();

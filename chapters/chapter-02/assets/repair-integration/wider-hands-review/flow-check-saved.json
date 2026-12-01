@@ -1,0 +1,213 @@
+{
+  "checks": [
+    "scene loaded",
+    "existing-save loaded",
+    "uncle introduction",
+    "repair opened",
+    "approved repair assets loaded",
+    "closing wheel video finished",
+    "front flange opened",
+    "removed bolt 1",
+    "removed bolt 3",
+    "removed bolt 2",
+    "removed bolt 4",
+    "pry ready",
+    "flange held open",
+    "old gasket removed",
+    "new gasket inserted",
+    "flange closed",
+    "tightened bolt 1",
+    "tightened bolt 3",
+    "tightened bolt 2",
+    "tightened bolt 4",
+    "ready to test water",
+    "opening wheel video and leak test finished",
+    "clear success feedback",
+    "returned from repair",
+    "report quiz question 1",
+    "wrong answer can retry",
+    "report quiz question 2",
+    "second wrong answer can retry",
+    "badge award revealed",
+    "badge accepted",
+    "ending after badge accepted",
+    "replay resets repair",
+    "badge collection replay",
+    "replay closed",
+    "reload loaded",
+    "badge persisted after reload",
+    "saved badge available"
+  ],
+  "holeChecks": [
+    {
+      "bolt": 1,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    },
+    {
+      "bolt": 3,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    },
+    {
+      "bolt": 2,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    },
+    {
+      "bolt": 4,
+      "rgba": [
+        5,
+        13,
+        11,
+        255
+      ]
+    }
+  ],
+  "successBox": {
+    "left": 16,
+    "top": 610.015625,
+    "right": 374,
+    "bottom": 840,
+    "w": 390,
+    "h": 844
+  },
+  "layouts": [
+    {
+      "viewport": [
+        1280,
+        900
+      ],
+      "box": [
+        12,
+        12,
+        1268,
+        888
+      ],
+      "canvas": [
+        800,
+        704
+      ],
+      "footer": [
+        [
+          1144.65625,
+          830,
+          1250,
+          874
+        ]
+      ]
+    },
+    {
+      "viewport": [
+        785,
+        757
+      ],
+      "box": [
+        12,
+        116.5,
+        773,
+        640.5
+      ],
+      "canvas": [
+        800,
+        704
+      ],
+      "footer": [
+        [
+          649.65625,
+          582.5,
+          755,
+          626.5
+        ]
+      ]
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "box": [
+        12,
+        162,
+        378,
+        682
+      ],
+      "canvas": [
+        800,
+        704
+      ],
+      "footer": [
+        [
+          273.65625,
+          626,
+          366,
+          670
+        ]
+      ]
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "box": [
+        192.09375,
+        43.5,
+        651.90625,
+        346.5
+      ],
+      "canvas": [
+        800,
+        704
+      ],
+      "footer": [
+        [
+          532.5625,
+          292.5,
+          637.90625,
+          336.5
+        ]
+      ]
+    }
+  ],
+  "toolbarFits": true,
+  "endingFit": {
+    "panel": [
+      16,
+      498.5,
+      374,
+      713.609375
+    ],
+    "actions": [
+      [
+        145.59375,
+        660.421875,
+        239.734375,
+        704.421875
+      ],
+      [
+        247.734375,
+        660.421875,
+        360,
+        704.421875
+      ]
+    ],
+    "gapText": false,
+    "justify": "flow-end"
+  },
+  "existing_save": true,
+  "console_errors": [],
+  "completed": true
+}
