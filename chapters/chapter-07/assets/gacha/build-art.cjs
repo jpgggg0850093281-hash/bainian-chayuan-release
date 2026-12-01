@@ -214,11 +214,6 @@ for (const [start, end, rx, ry, width, colour] of [
     rect(glass, Math.round(108 + Math.cos(angle) * rx), Math.round(99 + Math.sin(angle) * ry), width, width, colour);
   }
 }
-for (const [x,y,w,h] of [[34,109,10,15],[29,126,5,8],[173,91,5,10]]) {
-  oval(glass, x, y, w, h, "#a2765c");
-  oval(glass, x - 1, y, w - 3, h - 2, "#d2a477");
-  rect(glass, x - 2, y - 4, 2, 8, "#f0c694");
-}
 save(glass, "machine-glass.png");
 
 const shells = {

@@ -127,7 +127,8 @@
   }
 
   function promptAt(x, y, rx, ry, time) {
-    const pulse = reduced.matches ? 1 : .88 + .12 * Math.sin(time * Math.PI * 1.6);
+    // Clear on/off cue at 1.4 flashes per second. Reduced motion stays lit.
+    const pulse = reduced.matches ? 1 : (time % .72 < .43 ? 1 : .08);
     ctx.save();
     // Reference uses a tight bright rectangular outline with a broad yellow halo.
     // All layers retain the same fixed target bounds as brightness changes.
@@ -139,14 +140,27 @@
         rx * 2 + spread * 2, ry * 2 + spread * 2);
     }
     ctx.shadowColor = "#ffe747";
-    ctx.shadowBlur = 17;
-    ctx.strokeStyle = "#fff188";
-    ctx.lineWidth = 2;
+    ctx.shadowBlur = 24;
+    ctx.strokeStyle = "#ffe600";
+    ctx.lineWidth = 3;
     ctx.strokeRect(Math.round(x - rx), Math.round(y - ry), rx * 2, ry * 2);
     ctx.shadowBlur = 0;
     ctx.strokeStyle = "#fffbc9";
     ctx.lineWidth = 1;
     ctx.strokeRect(Math.round(x - rx) + .5, Math.round(y - ry) + .5, rx * 2 - 1, ry * 2 - 1);
+    const tip = Math.round(y - ry - 8);
+    const shaft = Math.round(x - 3);
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = "#ffff00";
+    ctx.fillStyle = "#ffe600";
+    ctx.fillRect(shaft, tip - 23, 7, 16);
+    // Stair-stepped arrow head follows the scene's pixel grid.
+    for (let row = 0; row < 9; row++) {
+      ctx.fillRect(Math.round(x - 9 + row), tip - 8 + row, 19 - row * 2, 1);
+    }
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ffffb0";
+    ctx.fillRect(shaft + 1, tip - 22, 2, 13);
     ctx.restore();
   }
 
