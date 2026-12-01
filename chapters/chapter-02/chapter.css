@@ -73,6 +73,7 @@
 .irrigation-quiz .chapter-dialog-content{display:block;position:relative;padding:24px 24px 24px 0;min-width:0;min-height:0;overflow-y:auto}
 .irrigation-quiz .chapter-dialog-content header{display:block;height:26px;padding-right:160px}
 .irrigation-quiz #chapter-speaker{font-size:22px;line-height:26px;white-space:nowrap}
+.irrigation-quiz #chapter-speaker:focus{outline:none}
 .irrigation-quiz #close-chapter{position:absolute;right:24px;top:14px;width:54px;height:54px}
 .irrigation-quiz #chapter-line{font-size:22px;line-height:26px;letter-spacing:0;margin:16px 0 8px}
 #chapter-panel.irrigation-quiz .chapter-actions{grid-template-columns:minmax(0,1fr);gap:10px}
