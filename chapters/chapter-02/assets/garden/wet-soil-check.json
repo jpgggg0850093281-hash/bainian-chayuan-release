@@ -1,0 +1,107 @@
+{
+  "samples": [
+    {
+      "moisture": 0.053,
+      "soilBrightness": 4725774
+    },
+    {
+      "moisture": 0.103,
+      "soilBrightness": 4724426
+    },
+    {
+      "moisture": 0.153,
+      "soilBrightness": 4718096
+    },
+    {
+      "moisture": 0.2,
+      "soilBrightness": 4703985
+    },
+    {
+      "moisture": 0.25,
+      "soilBrightness": 4679169
+    },
+    {
+      "moisture": 0.3,
+      "soilBrightness": 4645567
+    },
+    {
+      "moisture": 0.35,
+      "soilBrightness": 4604940
+    },
+    {
+      "moisture": 0.497,
+      "soilBrightness": 4460956
+    },
+    {
+      "moisture": 0.544,
+      "soilBrightness": 4412193
+    },
+    {
+      "moisture": 0.597,
+      "soilBrightness": 4359138
+    },
+    {
+      "moisture": 0.647,
+      "soilBrightness": 4312222
+    },
+    {
+      "moisture": 0.694,
+      "soilBrightness": 4272385
+    },
+    {
+      "moisture": 0.744,
+      "soilBrightness": 4236541
+    },
+    {
+      "moisture": 0.794,
+      "soilBrightness": 4208970
+    },
+    {
+      "moisture": 0.931,
+      "soilBrightness": 4180836
+    },
+    {
+      "moisture": 0.981,
+      "soilBrightness": 4180438
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    },
+    {
+      "moisture": 1,
+      "soilBrightness": 4180436
+    }
+  ],
+  "isolated": {
+    "changed": 5122,
+    "outside": 0
+  },
+  "retainedAfterStop": true,
+  "phoneCrop": true,
+  "consoleErrors": []
+}
