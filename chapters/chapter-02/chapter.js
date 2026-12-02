@@ -103,6 +103,7 @@ async function createScene() {
     quiz: ["uncle", "回阿仁伯身邊，回答他關於水位的問題。"],
     leak: ["leak", "到水道觀察，找出漏水的位置。"],
     repair: ["gate", "到水管旁，關閘並修好漏水的接合處。"],
+    garden: [null, "水管修好了，前往茶園啟動灌溉。"],
     divide: ["gate", "在水車水閘分水。下游至少三格，上坡至少兩格。"],
     report: ["uncle", "修管完成，回去告訴阿仁伯試水結果。"],
     done: [null, "乾日的水路已完成。"],
@@ -139,6 +140,10 @@ async function createScene() {
   }
 
   function showQuest(focus = true) {
+    if (task === 'garden') {
+      panel('目前任務', tasks.garden[1], [{label:'前往茶園',run:openGarden}], focus);
+      return;
+    }
     const [target, hint] = tasks[task];
     const place = places.find(item => item.id === target);
     const actions = place ? [{ label: "前往" + place.label, run: () => visitPlace(place) }] : [];
@@ -403,14 +408,24 @@ async function createScene() {
 
   const repairDemo=document.querySelector('#repair-demo');
   const repairFrame=document.querySelector('#repair-demo-frame');
+  function openGarden(){
+    repairFrame.src='garden.html?v=garden-water-1';
+    repairFrame.title='茶園灌溉';
+    repairDemo.setAttribute('aria-label','茶園灌溉');
+    document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
+    if(!repairDemo.open)repairDemo.showModal();
+  }
   document.querySelector('#close-repair-demo').addEventListener('click',()=>repairDemo.close());
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin || event.source!==repairFrame.contentWindow || event.data?.type!=='chapter02-repair-complete' || task!=='repair')return;
-    repairDemo.close();waterSummary="水管已換好墊片，左右兩顆螺栓已鎖緊，開閘試水後沒有漏水。";advance("report");showQuest();
+    waterSummary="水管已換好墊片，左右兩顆螺栓已鎖緊，開閘試水後沒有漏水。";
+    advance('garden');openGarden();
   });
   repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
     if(task==='repair'){
+      repairFrame.title='修水管';repairDemo.setAttribute('aria-label','水閥修理');
+      document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離修理');
       if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=two-bolts-1';
       if(!repairDemo.open)repairDemo.showModal();return;
     }

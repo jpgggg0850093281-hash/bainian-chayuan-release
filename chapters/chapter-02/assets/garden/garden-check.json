@@ -1,0 +1,26 @@
+{
+  "imageLoaded": true,
+  "animatedWater": true,
+  "onOff": true,
+  "layouts": [
+    {
+      "width": 1280,
+      "height": 900,
+      "overflow": false,
+      "buttonVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "buttonVisible": true
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "buttonVisible": true
+    }
+  ],
+  "consoleErrors": []
+}
