@@ -2,12 +2,15 @@
 (() => {
  const scene=document.querySelector('.wide-scene'),popup=document.querySelector('#flange-popup');
  function fit(){
-  const scale=Math.max(innerWidth/480,innerHeight/270),w=480*scale,h=270*scale;
-  const clamp=x=>Math.max(innerWidth-w,Math.min(0,x));
+  // Wide windows: never crop the top (the handwheel sits there); crop at most 5% from the bottom (keeps the leak splash on the floor),
+  // beyond that show the whole scene with dark side margins.
+  const cover=Math.max(innerWidth/480,innerHeight/270),fitHeight=innerHeight/270;
+  const scale=innerWidth/480>fitHeight?Math.min(cover,fitHeight/.95):cover,w=480*scale,h=270*scale;
+  const clamp=x=>w<=innerWidth?(innerWidth-w)/2:Math.max(innerWidth-w,Math.min(0,x));
   let left;
   if(239*scale<=innerWidth)left=clamp(innerWidth/2-157.5*scale);
   else{const step=document.body.dataset.repairStep;const wheel=!step||step==='close'||step==='test';left=clamp(innerWidth/2-(wheel?100.8:246)*scale);}
-  scene.style.width=`${w}px`;scene.style.height=`${h}px`;scene.style.left=`${left}px`;scene.style.top=`${(innerHeight-h)/2}px`;scene.style.transform='none';
+  scene.style.width=`${w}px`;scene.style.height=`${h}px`;scene.style.left=`${left}px`;scene.style.top=`${h>innerHeight?0:(innerHeight-h)/2}px`;scene.style.transform='none';
   const stage=[...popup.querySelectorAll('.locking-stage')].find(e=>!e.hidden);
   const cw=Number(stage?.dataset.canvasWidth||400),ch=Number(stage?.dataset.canvasHeight||352);
   // Keep the approved 352 px vertical crop and its original display scale.
