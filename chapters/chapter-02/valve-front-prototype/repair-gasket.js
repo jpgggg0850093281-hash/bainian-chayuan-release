@@ -8,7 +8,7 @@
   const canvas=document.createElement('canvas');canvas.width=800;canvas.height=704;stage.append(canvas);old.after(stage);stage.hidden=true;
   const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
   const labels=[];
-  for(const [i,[x,y]] of [[122,98],[278,98],[278,254],[122,254]].entries()){
+  for(const [i,[x,y]] of [[122,98],[278,254]].entries()){
     const b=document.createElement('button');b.type='button';b.disabled=true;b.className='lock-hit'+(i===0?' expected':'');
     b.style.left=`calc((${x+200}px - var(--lock-offset)) * var(--lock-scale))`;b.style.top=`calc((${y+176}px - var(--view-offset-y,0px)) * var(--lock-scale))`;
     const label=document.createElement('span');label.textContent=i+1;b.append(label);stage.append(b);labels.push(b);
@@ -18,14 +18,14 @@
   let images,request=0,start=0,current=0;
   const duration=6.6,ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
   const captions=[
-    ['拆卸完成','四組螺栓與螺帽已全部取下。'],
+    ['拆卸完成','左右兩組螺栓與螺帽已全部取下。'],
     ['切換側面','在同一視窗內查看法蘭縫隙。'],
     ['插入撬棒','從上方將撬棒插入法蘭外緣的縫隙。'],
     ['撬開法蘭','以上緣為支點壓下撬棒，撐開兩片法蘭。'],
     ['取出舊墊片','撬棒留在縫中撐住，向下抽出舊墊片。'],
     ['放入新墊片','保持撬棒不動，將新墊片沿原路徑放回。'],
     ['法蘭合回','新墊片就位後抽走撬棒，再讓法蘭合回。'],
-    ['準備鎖緊','回到正面，依 1→3→2→4 鎖緊螺栓。']
+    ['準備鎖緊','回到正面，依 1→2 鎖緊左右兩顆螺栓。']
   ];
   function joint(gap,kind='old',drop=0){
     if(kind)ctx.drawImage(images[kind],197+Math.round(gap*.7),104+Math.round(drop));
@@ -52,7 +52,7 @@
     else if(t<4.85){phase=6;gap=3;joint(gap,'new');const p=ease((t-4.55)/.3);bar(22,-24*p,1-p,3);tool=-68;}
     else if(t<5.3){phase=6;gap=3*(1-ease((t-4.85)/.45));joint(gap,'new');}
     else if(t<5.7){phase=7;const p=ease((t-5.3)/.4);ctx.save();ctx.globalAlpha=1-p;joint(0,'new');ctx.restore();ctx.save();ctx.globalAlpha=p;bareFront();ctx.restore();}
-    else {phase=7;const p=ease((t-5.7)/.35);bareFront();ctx.save();ctx.globalAlpha=p;ctx.drawImage(images.ready,0,0);ctx.restore();}
+    else {phase=7;const p=ease((t-5.7)/.35);bareFront();ctx.save();ctx.globalAlpha=p;window.repairBolts?.paintReadyFront(ctx);ctx.restore();}
     ctx.restore();labels.forEach(b=>{if(b.hidden!==(t<6.05))b.hidden=t<6.05;});
     const title=document.querySelector('#popup-title'),description=document.querySelector('#popup-description'),foot=footer.querySelector('span');
     if(title.textContent!==captions[phase][0])title.textContent=captions[phase][0];
@@ -65,7 +65,7 @@
   function pause(){cancelAnimationFrame(request);request=0;}
   function play(){pause();start=performance.now();function tick(time){renderAt((time-start)/1000);if(current<duration)request=requestAnimationFrame(tick);}request=requestAnimationFrame(tick);}
   replay.addEventListener('click',play);popup.addEventListener('close',pause);addEventListener('pagehide',pause);
-  const files={left:'left-pipe.png',right:'right-pipe.png',old:'old-gasket-edge-thick.png',new:'new-gasket-edge-thick.png',bar:'prybar-angles-wide.png',front:'frame-0.png',ready:'frame-7.png'};
+  const files={left:'left-pipe.png',right:'right-pipe.png',old:'old-gasket-edge-thick.png',new:'new-gasket-edge-thick.png',bar:'prybar-angles-wide.png',front:'frame-0.png'};
   Promise.all(Object.entries(files).map(async([key,file])=>{const im=new Image();im.src=root+file;await im.decode();return [key,im];})).then(entries=>{
     images=Object.fromEntries(entries);window.gasketMotion={renderAt,pause,play,duration,canvas};
     document.documentElement.dataset.ready='true';pause();stage.hidden=true;window.gasketMotion.stage=stage;window.gasketMotion.hideLabels=()=>labels.forEach(b=>{if(!b.hidden)b.hidden=true;});

@@ -173,7 +173,7 @@ async function createScene() {
   }
 
   function showDrought() {
-    panel("阿仁伯", "水管接合處漏水了。先關閘，再換好墊片，最後開閘試水。", [
+    panel("阿仁伯", "最近天氣熱，又沒什麼下雨，茶園需要補水。但水管破了，得先修好，才不會一直漏水。", [
       {label:"去修水管",run:()=>{advance("repair");showQuest();}},
     ]);
   }
@@ -347,7 +347,7 @@ async function createScene() {
     if (paused) render();
   });
   quest.addEventListener("click", () => showQuest());
-  document.querySelector("#story-book").addEventListener("click", () => panel("第二章・乾日的水路", "旱日裡，水管接合處仍不斷漏水。青禾先關閉總閥，拆下螺栓、更換墊片，再對角鎖緊、開閘試水，最後向阿仁伯回報。"));
+  document.querySelector("#story-book").addEventListener("click", () => panel("第二章・乾日的水路", "旱日裡，水管接合處仍不斷漏水。青禾先關閉總閥，拆下左右兩顆螺栓、更換墊片，再裝回鎖緊、開閘試水，最後向阿仁伯回報。"));
   document.querySelector("#coin-book").addEventListener("click", showCoinBook);
   new ResizeObserver(() => {
     const toolbar = document.querySelector(".scene-controls");
@@ -368,10 +368,10 @@ async function createScene() {
   const repairHints = {
     inspect: "先點接合處找漏水的位置。",
     close: "漏水來自接合處。先轉動總閥關水。",
-    unbolt: "關水後，逐一鬆開四顆固定螺帽。",
+    unbolt: "關水後，逐一鬆開左右兩顆固定螺帽。",
     gasket: "舊墊圈有裂縫。接合處對應中環，從零件盤挑一枚。",
     seat: "點接合處，把止水墊壓進槽裡。",
-    tighten: "按左上、右下、右上、左下的對角順序鎖緊。",
+    tighten: "按左側、右側的順序鎖緊兩顆螺栓。",
     test: "再轉總閥試水，看看接合處還漏不漏。",
     divide: "有六格水。下游至少三格、上坡至少兩格。點兩個水閘分配，也可以留一格備用。"
   };
@@ -406,12 +406,12 @@ async function createScene() {
   document.querySelector('#close-repair-demo').addEventListener('click',()=>repairDemo.close());
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin || event.source!==repairFrame.contentWindow || event.data?.type!=='chapter02-repair-complete' || task!=='repair')return;
-    repairDemo.close();waterSummary="水管已換好墊片，四顆螺栓對角鎖緊，開閘試水後沒有漏水。";advance("report");showQuest();
+    repairDemo.close();waterSummary="水管已換好墊片，左右兩顆螺栓已鎖緊，開閘試水後沒有漏水。";advance("report");showQuest();
   });
   repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
     if(task==='repair'){
-      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=repair-perf-10';
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=two-bolts-1';
       if(!repairDemo.open)repairDemo.showModal();return;
     }
     if (valve.open) return;
