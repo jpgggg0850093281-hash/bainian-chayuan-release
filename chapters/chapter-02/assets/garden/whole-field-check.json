@@ -1,0 +1,35 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "trees": 5,
+      "oneTarget": true,
+      "pulsing": true,
+      "fertilizerBefore": 12291,
+      "fertilizerAfter": 3796,
+      "order": [
+        "fertilizer",
+        "straw",
+        "irrigation"
+      ],
+      "retained": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "trees": 3,
+      "oneTarget": true,
+      "pulsing": true,
+      "fertilizerBefore": 7626,
+      "fertilizerAfter": 2398,
+      "order": [
+        "fertilizer",
+        "straw",
+        "irrigation"
+      ],
+      "retained": true
+    }
+  ],
+  "consoleErrors": []
+}

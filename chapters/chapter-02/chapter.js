@@ -103,7 +103,7 @@ async function createScene() {
     quiz: ["uncle", "回阿仁伯身邊，回答他關於水位的問題。"],
     leak: ["leak", "到水道觀察，找出漏水的位置。"],
     repair: ["gate", "到水管旁，關閘並修好漏水的接合處。"],
-    garden: [null, "水管修好了，前往茶園啟動灌溉。"],
+    garden: [null, "水管修好了，前往茶園照顧土壤與茶樹。"],
     divide: ["gate", "在水車水閘分水。下游至少三格，上坡至少兩格。"],
     report: ["uncle", "修管完成，回去告訴阿仁伯試水結果。"],
     done: [null, "乾日的水路已完成。"],
@@ -409,7 +409,7 @@ async function createScene() {
   const repairDemo=document.querySelector('#repair-demo');
   const repairFrame=document.querySelector('#repair-demo-frame');
   function openGarden(){
-    repairFrame.src='garden.html?v=root-ring-soil-5';
+    repairFrame.src='garden.html?v=fertilizer-mulch-water-9';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');

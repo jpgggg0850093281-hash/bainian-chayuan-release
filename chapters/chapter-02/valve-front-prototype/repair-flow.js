@@ -10,7 +10,7 @@
  const setState=s=>{state=s;document.body.dataset.repairStep=s;};setState('close');
  function showRepairSuccess(){
   const card=document.createElement('section');card.className='repair-success';card.setAttribute('aria-labelledby','repair-success-title');
-  card.innerHTML='<div class="repair-success__heading"><span class="repair-success__check" aria-hidden="true">✓</span><div><p class="repair-success__eyebrow">試水成功</p><h2 id="repair-success-title">水管修好了！</h2></div></div><p class="repair-success__message" role="status">接合處沒有漏水。<br>前往茶園，把水送到茶樹根部吧。</p>';
+  card.innerHTML='<div class="repair-success__heading"><span class="repair-success__check" aria-hidden="true">✓</span><div><p class="repair-success__eyebrow">試水成功</p><h2 id="repair-success-title">水管修好了！</h2></div></div><p class="repair-success__message" role="status">接合處沒有漏水。<br>前往茶園，跟阿仁伯一起照顧茶樹吧。</p>';
   const done=document.createElement('button');done.id='repair-complete';done.type='button';done.textContent='前往茶園';
   let sent=false;
   const finish=()=>{if(sent)return;sent=true;done.disabled=true;parent.postMessage({type:'chapter02-repair-complete'},location.origin);};
