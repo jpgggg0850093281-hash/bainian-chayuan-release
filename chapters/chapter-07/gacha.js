@@ -563,25 +563,23 @@
     if (phase !== "coin-ready" && !(dev && params.get("step") === "insert")) return;
     phase = "insert";
     show("硬幣正在滑入投幣口", "略過動畫", () => skip?.());
-    animate(1500, p => {
-      // Reference sequence: approach from the right, turn edge-on, slide behind
-      // the metal slot, then confirm with a brief light after the coin is hidden.
-      machine(0, false, p >= .87 && p < .98);
-      const approach = ease(clamp(p / .34));
-      const turn = ease(clamp((p - .34) / .25));
-      const slide = clamp((p - .59) / .27);
+    animate(1050, p => {
+      machine(0, false, p > .83);
+      const arc = ease(clamp(p / .78));
+      const slot = clamp((p - .78) / .22);
       const slotX = CX + 63;
       const slotY = machineY() + 234;
-      if (p < .86) {
+      if (p < .98) {
         ctx.save();
-        if (slide > 0) {
+        if (slot > 0) {
           ctx.beginPath();
-          ctx.rect(slotX - 1, 0, sceneWidth, H);
+          ctx.rect(sceneLeft(), 0, slotX + 5 - sceneLeft(), H);
           ctx.clip();
         }
-        const size = mix(32, 21, approach);
-        coin(mix(slotX + 48, slotX + 2, approach) - slide * 13, slotY,
-          size, 60 * turn, mix(size, 4, turn), turn > .1 ? 1 : 0);
+        const height = mix(93, 39, arc);
+        coin(mix(48, slotX, arc) + slot * 20,
+          mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
+          height, arc >= .97 ? 60 : 780 * arc, mix(93, 30, arc), Math.max(2, Math.round(height * .10)));
         ctx.restore();
       }
     }, () => {
