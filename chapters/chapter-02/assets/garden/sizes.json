@@ -22,5 +22,37 @@
       270
     ],
     "dither": false
+  },
+  "mulch-idle-tan-twigs-v1.png": {
+    "dither": false,
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128
+  },
+  "pixel-shears-arm-a.png": {
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128,
+    "dither": false
+  },
+  "pixel-shears-arm-b.png": {
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128,
+    "dither": false
+  },
+  "pixel-shears-pivot.png": {
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128,
+    "dither": false
   }
 }
