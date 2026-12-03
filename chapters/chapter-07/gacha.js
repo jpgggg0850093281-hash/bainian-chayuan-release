@@ -647,20 +647,29 @@
     phase = "insert";
     show("硬幣正在滑入投幣口", "略過動畫", () => skip?.());
     let clink = false;
-    animate(1500, p => {
-      if (!clink && p >= .87) {
+    animate(2100, p => {
+      const elapsed = p * 2100;
+      const insertion = clamp((elapsed - 600) / 1500);
+      if (!clink && insertion >= .87) {
         clink = true;
         sfx("coin-insert", { volume: .8 });
       }
-      // Reference sequence: approach from the right, turn edge-on, slide behind
-      // the metal slot, then confirm with a brief light after the coin is hidden.
-      machine(0, false, p >= .87 && p < .98);
-      const approach = ease(clamp(p / .34));
-      const turn = ease(clamp((p - .34) / .25));
-      const slide = clamp((p - .59) / .27);
+      machine(0, false, insertion >= .87 && insertion < .98);
       const slotX = CX + 63;
       const slotY = machineY() + 234;
-      if (p < .86) {
+      // Start at the exact position, size and facing used by the waiting coin.
+      // This endpoint also matches the first frame of the reference sequence.
+      if (elapsed < 600) {
+        const travel = ease(clamp(elapsed / 600));
+        coin(mix(48, slotX + 48, travel),
+          mix(machineY() + 323, slotY, travel) - 65 * Math.sin(travel * Math.PI),
+          mix(78, 32, travel));
+        return;
+      }
+      const approach = ease(clamp(insertion / .34));
+      const turn = ease(clamp((insertion - .34) / .25));
+      const slide = clamp((insertion - .59) / .27);
+      if (insertion < .86) {
         ctx.save();
         if (slide > 0) {
           ctx.beginPath();
