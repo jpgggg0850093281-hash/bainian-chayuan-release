@@ -48,6 +48,6 @@
     if(new URLSearchParams(location.search).get('review')==='prune-before'){
       await prune.ready;pruneLoaded=true;enterPruning();
     }
-    document.body.dataset.ready='true';})
-    .catch(()=>{status.textContent='茶園圖片載入失敗，請重新整理。';});
+    document.body.dataset.ready='true';if(parent!==window)parent.postMessage({type:'chapter02-garden-ready'},location.origin);})
+    .catch(()=>{status.textContent='茶園圖片載入失敗，請重新整理。';if(parent!==window)parent.postMessage({type:'chapter02-garden-ready'},location.origin);});
 })();
