@@ -173,7 +173,8 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     if(!entered||!dryPixels)return;
     drawGround();drawParticles(fertilizer,fertilizerProgress,'fertilizer');
     drawParticles(straw,strawProgress,'straw');drawHighlight(time);
-    ctx.drawImage(foreground,cropX,0,cropWidth,270,0,0,cropWidth,270);drawWater(time);
+    ctx.drawImage(foreground,cropX,0,cropWidth,270,0,0,cropWidth,270);
+    drawWater(time);
   }
   function schedule(){if(entered&&!document.hidden&&!raf&&(readyToClick()||phase==='fertilizing'||phase==='mulching'||phase==='irrigating'))raf=requestAnimationFrame(tick);}
   function tick(time){
@@ -197,11 +198,13 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   document.addEventListener('visibilitychange',()=>{lastTime=undefined;if(document.hidden){cancelAnimationFrame(raf);raf=0;}else schedule();});
   addEventListener('pagehide',()=>cancelAnimationFrame(raf));new ResizeObserver(placeTarget).observe(stage);
   const ready=new Promise((resolve,reject)=>{image.onload=()=>{makeForeground();prepareGround();resolve();};image.onerror=()=>reject(Error('茶園圖片載入失敗'));});
-  image.src='assets/garden/game/mulch-idle-root-v2.png?v=1';
+  image.src='assets/garden/game/mulch-idle-tan-twigs-v1.png?v=1';
   return {ready,enter(x,width){entered=true;targets.hidden=false;this.fit(x,width);setPhase('fertilizer-ready');draw();schedule();},
+    leave(){entered=false;targets.hidden=true;cancelAnimationFrame(raf);raf=0;},
     fit(x,width){cropX=width===288?112:x;cropWidth=width;if(entered){canvas.dataset.treeCount=width===288?'3':'5';placeTarget();draw();}},
     toggleWater(){
       if(!['irrigation-ready','irrigating','irrigation-complete'].includes(phase))return;
       lastTime=undefined;setPhase(phase==='irrigating'?(moisture===1?'irrigation-complete':'irrigation-ready'):'irrigating');draw();schedule();
     }};
 };
+

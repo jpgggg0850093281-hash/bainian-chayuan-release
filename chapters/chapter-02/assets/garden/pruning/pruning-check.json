@@ -1,0 +1,33 @@
+{
+  "checks": [
+    "cultivation-to-pruning entry",
+    "yellow halo and red arrow blinking",
+    "minimum 44px target",
+    "one cut per click",
+    "no duplicate click during cut",
+    "wait between cuts",
+    "cleared regions compared with source final frame",
+    "completed scene stops",
+    "no horizontal overflow",
+    "no console errors"
+  ],
+  "limitations": [
+    "physical phone not tested",
+    "not all animation frames manually inspected",
+    "pixel shears pose estimated from rendered footage"
+  ],
+  "status": "passed",
+  "sha256": "382C3165D341EA689199679056F7D224F1B2FE0C57E46AC0B256254E1AD2F508",
+  "source": "prune_pixel_v2.mp4",
+  "viewports": [
+    {
+      "height": 900,
+      "width": 1280
+    },
+    {
+      "height": 844,
+      "width": 390
+    }
+  ],
+  "cuts": 3
+}

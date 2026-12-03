@@ -409,7 +409,7 @@ async function createScene() {
   const repairDemo=document.querySelector('#repair-demo');
   const repairFrame=document.querySelector('#repair-demo-frame');
   function openGarden(){
-    repairFrame.src='garden.html?v=fertilizer-mulch-water-9';
+    repairFrame.src='garden.html?v=prune-v2-pixel-shears-14';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
@@ -1004,3 +1004,4 @@ async function createScene() {
 }
 
 createScene();
+
