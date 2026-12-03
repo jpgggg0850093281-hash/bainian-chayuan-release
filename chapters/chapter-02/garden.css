@@ -25,4 +25,14 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap
 footer p{font-size:16px}button{font:20px/1.3 "Cubic 11",monospace;min-height:48px;padding:8px 26px;background:#e8d4a4;color:#143225;border:1px solid #f1d698;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button:focus-visible{outline:2px solid #fff5a9;outline-offset:3px}
 @media(max-aspect-ratio:1/1){main{height:100svh;grid-template-rows:224px minmax(0,1fr) 128px}.garden-dialog{position:static;max-width:none;height:168px;max-height:168px;margin:56px 12px 0;grid-row:1;overflow-y:auto}.garden-stage{grid-row:2}footer{grid-row:3;height:128px;min-height:0;padding:12px;gap:8px;align-content:center;overflow-y:auto}h1{font-size:17px}p{font-size:16px}#recovery-time{font-size:15px}button{font-size:18px}footer p{width:100%;max-height:48px;overflow-y:auto;text-align:center;font-size:14px}}
 @media(max-aspect-ratio:1/1) and (max-height:740px){main{grid-template-rows:200px minmax(0,1fr) 128px}.garden-dialog{height:152px;max-height:152px;margin-top:48px;padding:10px 12px}p{font-size:15px}#recovery-time{font-size:14px}}
+/* Keep stage rows fixed across phases while removing unused dialogue space. */
+@media(max-width:600px) and (orientation:portrait){
+ main{grid-template-rows:160px minmax(0,1fr) 128px}
+ .garden-dialog{height:auto;max-height:104px;align-self:start}
+ #garden-scene{transform:scale(1.14)}
+}
+@media(max-width:600px) and (orientation:portrait) and (max-height:740px){
+ main{grid-template-rows:144px minmax(0,1fr) 128px}
+ .garden-dialog{max-height:96px;padding:8px 12px}
+}
 @media(max-height:480px){.garden-dialog{top:56px;left:8px;padding:8px 12px;max-width:360px}h1{font-size:16px}p{font-size:15px}footer{padding:6px 50px;min-height:56px}button{font-size:17px;min-height:44px}footer p{font-size:14px}}

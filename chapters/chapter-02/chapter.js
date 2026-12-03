@@ -445,7 +445,7 @@ async function createScene() {
     if(token!==gardenChangeToken||!repairDemo.open)return;openGarden();
   }
   function openGarden(){
-    repairFrame.src='garden.html?v=mobile-frame-wet-4';
+    repairFrame.src='garden.html?v=mobile-larger-scene-1';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
