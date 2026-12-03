@@ -26,14 +26,16 @@ const checks=String.raw`
      if(cut===0)for(let f=0;f<capture.frames.length;f++)fs.writeFileSync('pruning/independent-frame-'+width+'-'+f+'.png',Buffer.from(capture.frames[f].image.split(',')[1],'base64'));
      await sleep(220);assert(await ev('Number(document.querySelector("canvas").dataset.pruneCompleted)')===cut+1,'Next cut auto-started');
    }
-   const equal=await ev('(async()=>{const c=document.querySelector("canvas"),p=c.getContext("2d").getImageData(0,0,c.width,270).data,i=new Image();i.src="assets/garden/game/prune-clean-background.png";await i.decode();const b=document.createElement("canvas");b.width=c.width;b.height=270;const x=b.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(i,c.width===352?64:0,0,c.width,270,0,0,c.width,270);const q=x.getImageData(0,0,c.width,270).data;let n=0;for(let k=0;k<p.length;k++)if(p[k]!==q[k])n++;return n;})()');
+   const equal=await ev('(async()=>{const c=document.querySelector("canvas"),p=c.getContext("2d").getImageData(0,0,c.width,c.height).data,i=new Image();i.src="assets/garden/game/prune-clean-background.png";await i.decode();const b=document.createElement("canvas");b.width=c.width;b.height=c.height;const x=b.getContext("2d");x.imageSmoothingEnabled=false;if(c.width===352){x.scale(.88,.88);x.translate(-40,0);}x.drawImage(i,0,0);if(c.width===352)for(let y=270;y<290;y+=5)x.drawImage(i,0,265,480,5,0,y,480,5);const q=x.getImageData(0,0,c.width,c.height).data;let n=0;for(let k=0;k<p.length;k++)if(p[k]!==q[k])n++;return n;})()');
    assert(equal===0,'Final image has residue: '+equal);await shot('pruning/independent-complete-'+width+'.png');
-   assert(await ev('!document.querySelector("#garden-complete").hidden'),'Quiz return missing');
+   assert(await ev('!document.querySelector("#fertilizer-start").hidden&&document.querySelector("#garden-complete").hidden'),'Fertilizer must follow pruning');
+   await click('#fertilizer-start');await wait('document.querySelector("canvas").dataset.phase==="fertilizer-ready"','fertilizer view');
+   await click('#field-action');await wait('document.querySelector("canvas").dataset.phase==="care-complete"','fertilizer complete');
    await click('#garden-complete');await wait('document.querySelector("#chapter-panel")?.classList.contains("quiz-invitation")');
    await ev('document.querySelector("#chapter-actions button").click()');
    await wait('document.querySelector("#chapter-panel").dataset.quizQuestion==="1"');
    assert(await ev('document.querySelector("#chapter-panel").classList.contains("irrigation-quiz")&&!document.querySelector("#quiz-host").hidden'),'Quiz layout or uncle portrait lost');
-   const topics=['滴灌','乾旱','鋪稻草','鋪稻草','修剪枯枝'];
+   const topics=['滴灌','乾旱','鋪稻草','鋪稻草','照顧茶樹'];
    for(let q=1;q<=5;q++){
      assert(await ev('document.querySelector("#chapter-line").textContent.includes('+JSON.stringify(topics[q-1])+')'),'Old quiz question '+q);
      await shot('pruning/care-quiz-'+width+'-'+q+'.png');

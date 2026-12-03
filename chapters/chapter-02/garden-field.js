@@ -1,4 +1,4 @@
-/* Irrigation -> three-second recovery -> fertilizer -> straw -> pruning. Other stages wait for player input. */
+/* Water -> straw -> observed recovery -> pruning -> organic fertilizer. */
 window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   const ctx=canvas.getContext('2d'),stage=canvas.parentElement,image=new Image();
   const foreground=document.createElement('canvas');foreground.width=480;foreground.height=270;
@@ -10,7 +10,7 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   targets.append(action);stage.append(targets);targets.hidden=true;
   let phase='loading',entered=false,cropX=0,cropWidth=480,raf=0,lastTime,elapsed=0;
   const review=new URLSearchParams(location.search).get('review'),fertilizerOnly=review==='fertilizer';
-  let fertilizerProgress=0,strawProgress=0,moisture=0,dryPixels,wetPixels;
+  let fertilizerProgress=0,strawProgress=0,strawCoverage=1,moisture=0,dryPixels,wetPixels,cachedGroundMoisture=-1;
   let seed=891;
   const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -59,22 +59,23 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     if(next==='recovery-wait'){elapsed=0;lastTime=undefined;}
     phase=next;canvas.dataset.phase=phase;canvas.dataset.mode='field';
     canvas.dataset.fertilizer=String(fertilizerProgress);canvas.dataset.straw=String(strawProgress);
+    canvas.dataset.strawCoverage=String(strawCoverage);
     canvas.dataset.moisture=String(moisture);canvas.dataset.treeCount=cropWidth===288?'3':'5';
     action.hidden=!readyToClick();action.disabled=!readyToClick();
     action.setAttribute('aria-label',phase==='fertilizer-ready'?'點擊黃色範圍，施加有機肥料':'點擊黃色範圍，一鍵鋪草保水');
     const copy={
-      'fertilizer-ready':['水分與樹況恢復後，再適量施加有機肥料。點黃色範圍吧。','點擊黃色範圍，施加有機肥料。'],
+      'fertilizer-ready':['經過一段時間的照顧，草層已變薄，土壤仍濕潤。枯枝也整理好了，現在適量施加有機肥料。','點擊黃色範圍，在保留的草層與土壤上施加有機肥料。'],
       fertilizing:['有機肥料正撒到茶樹周圍的土上。','正在施加有機肥料…'],
-      'mulch-ready':['有機肥料已撒好。再點同一個黃色範圍，鋪上稻草保水。','有機肥料已施好，點同一範圍鋪草。'],
-      mulching:['稻草正鋪在施過肥的土壤上，下面的有機肥料會保留。','正在鋪草保水…'],
+      'mulch-ready':['土壤已補水，接著鋪設稻草，幫土壤留住水分。','點黃色範圍，鋪設稻草保水。'],
+      mulching:['稻草正鋪在濕潤的土壤上，幫助減少水分蒸發。','正在鋪草保水…'],
       'irrigation-ready':['水管修好了，先把水慢慢送到根部附近，幫缺水的茶樹補水。','點「啟動滴灌」開始供水。'],
       irrigating:['水正送到根部，觀察土壤慢慢變深。','滴灌進行中…'],
-      'recovery-wait':['恢復中…','補水完成，接著持續照顧與觀察茶樹。'],
-      'recovery-observe':['持續觀察後，土壤水分已恢復，茶樹狀況也穩定了。現在再適量施加有機肥料。','確認水分與茶樹狀況恢復後，再繼續照顧。'],
-      'pruning-ready':['稻草能減少水分蒸發。接著看看茶樹，只整理需要修剪的枝條。','有機肥料、稻草和濕土保留，準備前往修剪。'],
+      'recovery-wait':['恢復中…','稻草已鋪好，接著持續照顧與觀察茶樹。'],
+      'pruning-ready':['持續觀察後，土壤水分已恢復，茶樹狀況好轉了。接著評估並修剪枯枝。','稻草與濕土保留，準備前往修剪枯枝。'],
+      'care-complete':['有機肥料施加好了。回去和阿仁伯複習照顧茶樹的重點吧。','補水、鋪草、觀察恢復、修剪與施肥已完成。'],
     }[phase];
     if(copy){line.textContent=copy[0];status.textContent=copy[1];}
-    if(fertilizerOnly&&phase==='mulch-ready'){
+    if(fertilizerOnly&&phase==='care-complete'){
       line.textContent='有機肥料已撒在樹根周圍的土壤上。';status.textContent='有機肥料施加完成。';
     }
     onPhase?.(phase);placeTarget();
@@ -82,9 +83,9 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   function placeTarget(){
     if(!entered)return;
     const r=canvas.getBoundingClientRect(),box=stage.getBoundingClientRect();
-    const scale=Math.min(r.width/cropWidth,r.height/270);
-    action.style.left=(r.left-box.left+(r.width-cropWidth*scale)/2+8*scale)+'px';
-    action.style.top=(r.top-box.top+(r.height-270*scale)/2+121*scale)+'px';
+    const frameScale=Math.min(r.width/canvas.width,r.height/canvas.height),scale=frameScale*canvas.width/cropWidth;
+    action.style.left=(r.left-box.left+(r.width-canvas.width*frameScale)/2+8*scale)+'px';
+    action.style.top=(r.top-box.top+(r.height-canvas.height*frameScale)/2+121*scale)+'px';
     action.style.width=((cropWidth-16)*scale)+'px';action.style.height=(62*scale)+'px';
   }
   function pixelLine(x0,y0,x1,y1,color,clipToBed=false){
@@ -96,11 +97,11 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   function makeForeground(){
     // Each contour follows its own root silhouette; no shared star or dilation.
     const outlines=[
-      [[48,122],[67,122],[68,133],[70,139],[81,144],[90,149],[88,153],[81,153],[87,159],[81,161],[68,155],[64,153],[60,160],[53,163],[52,158],[54,151],[49,151],[44,154],[40,154],[41,151],[25,154],[19,155],[20,151],[26,145],[40,139],[46,132]],
-      [[148,121],[166,121],[166,134],[170,142],[186,149],[194,157],[189,158],[179,154],[168,151],[164,155],[159,156],[155,164],[150,166],[150,160],[148,154],[144,155],[144,151],[139,153],[135,153],[133,150],[137,146],[145,138]],
-      [[248,121],[266,121],[266,132],[271,140],[282,149],[287,153],[286,157],[278,158],[282,162],[280,165],[267,159],[262,165],[255,167],[254,162],[247,155],[244,157],[241,154],[236,157],[230,156],[232,151],[239,146],[245,138]],
-      [[346,120],[363,120],[363,135],[367,141],[375,149],[378,155],[372,158],[364,154],[362,160],[357,161],[354,155],[343,154],[332,155],[314,157],[309,156],[312,152],[327,147],[339,142],[346,134]],
-      [[433,120],[451,120],[451,133],[456,142],[466,148],[471,154],[466,156],[458,155],[460,161],[458,164],[450,162],[447,160],[443,165],[436,166],[435,162],[434,156],[426,154],[424,151],[415,156],[408,156],[406,153],[410,148],[422,142],[430,136]],
+      [[48,95],[67,95],[68,133],[70,139],[81,144],[90,149],[88,153],[81,153],[87,159],[81,161],[68,155],[64,153],[60,160],[53,163],[52,158],[54,151],[49,151],[44,154],[40,154],[41,151],[25,154],[19,155],[20,151],[26,145],[40,139],[46,132]],
+      [[148,95],[166,95],[166,134],[170,142],[186,149],[194,157],[189,158],[179,154],[168,151],[164,155],[159,156],[155,164],[150,166],[150,160],[148,154],[144,155],[144,151],[139,153],[135,153],[133,150],[137,146],[145,138]],
+      [[248,95],[266,95],[266,132],[271,140],[282,149],[287,153],[286,157],[278,158],[282,162],[280,165],[267,159],[262,165],[255,167],[254,162],[247,155],[244,157],[241,154],[236,157],[230,156],[232,151],[239,146],[245,138]],
+      [[346,95],[363,95],[363,135],[367,141],[375,149],[378,155],[372,158],[364,154],[362,160],[357,161],[354,155],[343,154],[332,155],[314,157],[309,156],[312,152],[327,147],[339,142],[346,134]],
+      [[433,95],[451,95],[451,133],[456,142],[466,148],[471,154],[466,156],[458,155],[460,161],[458,164],[450,162],[447,160],[443,165],[436,166],[435,162],[434,156],[426,154],[424,151],[415,156],[408,156],[406,153],[410,148],[422,142],[430,136]],
     ];
     foregroundContext.imageSmoothingEnabled=false;
     for(const outline of outlines){
@@ -119,7 +120,8 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     dryPixels=groundContext.getImageData(0,0,480,270);wetPixels=groundContext.getImageData(0,0,480,270);
   }
   function drawGround(){
-    for(let y=123;y<215;y++)for(let x=0;x<480;x++){
+    if(cachedGroundMoisture!==moisture){
+    for(let y=94;y<224;y++)for(let x=0;x<480;x++){
       const k=(y*480+x)*4,r=dryPixels.data[k],g=dryPixels.data[k+1],b=dryPixels.data[k+2];
       if(r<70||r<=g||g<=b)continue;
       let strength=0,radial=1;
@@ -132,18 +134,29 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
       // Join the soil just below the pipe, with a broad fade into dry ground.
       const band=smooth((y-174)/5)*(1-smooth((y-190)/13));
       if(band>strength){strength=band;radial=clamp((y-182)/21);}
+      // Wet the entire soil bed between and around roots, above and below the pipe.
+      // The foreground wood/hardware layer restores their approved original colors.
+      const rootBed=smooth((y-97)/12)*(1-smooth((y-194)/24))*smooth(x/12)*smooth((480-x)/12);
+      if(rootBed>strength){strength=rootBed;radial=0;}
       const alpha=strength*smooth((moisture-clamp(radial)*.22)/.78);
       const target=[r*.61,g*.52,b*.45];
       for(let c=0;c<3;c++)wetPixels.data[k+c]=Math.round(dryPixels.data[k+c]+(target[c]-dryPixels.data[k+c])*alpha);
     }
     groundContext.putImageData(wetPixels,0,0);
+    cachedGroundMoisture=moisture;
+    }
     ctx.imageSmoothingEnabled=false;ctx.drawImage(ground,cropX,0,cropWidth,270,0,0,cropWidth,270);
   }
-  function drawParticles(items,progress,kind){
+  function drawParticles(items,progress,kind,airborneOnly=false,surfaceOnly=false){
     const count=Math.floor(progress*items.length),moving=phase===(kind==='fertilizer'?'fertilizing':'mulching');
     for(let i=0;i<count;i++){
       const p=items[i],age=elapsed-i/items.length*1340;
+      // Keep the approved stalks and palette; a fixed selection never flickers.
+      // Thinning represents story time elapsed before the final fertilizer step.
+      if(kind==='straw'&&((Math.imul(i+1,2654435761)>>>0)/4294967296)>=strawCoverage)continue;
+      if(surfaceOnly&&i%7!==0)continue;
       const drop=moving?Math.max(0,1-age/160)*24:0;
+      if(airborneOnly&&drop===0)continue;
       if(kind==='fertilizer'){
         ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x-cropX),Math.round(p.y-drop),p.size,p.size);
         if(p.size===3){
@@ -174,21 +187,27 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   }
   function draw(time=performance.now()){
     if(!entered||!dryPixels)return;
+    ctx.save();const zoom=canvas.width/cropWidth;ctx.scale(zoom,zoom);
     drawGround();drawParticles(fertilizer,fertilizerProgress,'fertilizer');
-    drawParticles(straw,strawProgress,'straw');drawHighlight(time);
+    drawParticles(straw,strawProgress,'straw');
+    // Some landed granules remain visible on top of the retained straw.
+    drawParticles(fertilizer,fertilizerProgress,'fertilizer',false,true);
+    if(phase==='fertilizing')drawParticles(fertilizer,fertilizerProgress,'fertilizer',true);
+    drawHighlight(time);
     ctx.drawImage(foreground,cropX,0,cropWidth,270,0,0,cropWidth,270);
     drawWater(time);
+    ctx.restore();
   }
   function schedule(){if(entered&&!document.hidden&&!raf&&(readyToClick()||phase==='fertilizing'||phase==='mulching'||phase==='irrigating'||phase==='recovery-wait'))raf=requestAnimationFrame(tick);}
   function tick(time){
     raf=0;if(document.hidden)return;
-    const delta=lastTime===undefined?0:Math.min(80,time-lastTime);lastTime=time;
+    const frameDelta=lastTime===undefined?0:time-lastTime,delta=Math.min(80,frameDelta);lastTime=time;
     if(phase==='fertilizing'||phase==='mulching'){
       elapsed+=delta;
       if(phase==='fertilizing')fertilizerProgress=Math.min(1,elapsed/1340);else strawProgress=Math.min(1,elapsed/1340);
-      if(elapsed>=1500)setPhase(phase==='fertilizing'?'mulch-ready':'pruning-ready');
+      if(elapsed>=1500)setPhase(phase==='fertilizing'?'care-complete':'recovery-wait');
     }else if(phase==='recovery-wait'){
-      elapsed+=delta;if(elapsed>=3000)setPhase('recovery-observe');
+      elapsed+=frameDelta;if(elapsed>=3000)setPhase('pruning-ready');
     }else if(phase==='irrigating'){
       moisture=Math.min(1,moisture+delta/2000);canvas.dataset.moisture=String(moisture);
       if(moisture===1)status.textContent='土壤已逐漸濕潤，可以關閉滴灌了。';
@@ -204,14 +223,13 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   addEventListener('pagehide',()=>cancelAnimationFrame(raf));new ResizeObserver(placeTarget).observe(stage);
   const ready=new Promise((resolve,reject)=>{image.onload=()=>{makeForeground();prepareGround();resolve();};image.onerror=()=>reject(Error('茶園圖片載入失敗'));});
   image.src='assets/garden/game/mulch-idle-tan-twigs-v1.png?v=1';
-  return {ready,enter(x,width){entered=true;targets.hidden=false;if(fertilizerOnly||review==='recovery')moisture=1;this.fit(x,width);setPhase(fertilizerOnly?'fertilizer-ready':review==='recovery'?'recovery-wait':'irrigation-ready');draw();schedule();},
+  return {ready,enter(x,width){entered=true;targets.hidden=false;if(fertilizerOnly||review==='recovery'||review==='prune-before'){moisture=1;strawProgress=1;}if(fertilizerOnly)strawCoverage=.4;this.fit(x,width);setPhase(fertilizerOnly?'fertilizer-ready':review==='recovery'?'recovery-wait':review==='prune-before'?'pruning-ready':'irrigation-ready');draw();schedule();},
     leave(){entered=false;targets.hidden=true;cancelAnimationFrame(raf);raf=0;},
     fit(x,width){cropX=width===288?112:x;cropWidth=width;if(entered){canvas.dataset.treeCount=width===288?'3':'5';placeTarget();draw();}},
     toggleWater(){
       if(!['irrigation-ready','irrigating'].includes(phase))return;
-      lastTime=undefined;setPhase(phase==='irrigating'?(moisture===1?'recovery-wait':'irrigation-ready'):'irrigating');draw();schedule();
-    },advanceRecovery(){
-      if(phase!=='recovery-observe')return;
-      setPhase('fertilizer-ready');draw();schedule();
+      lastTime=undefined;setPhase(phase==='irrigating'?(moisture===1?'mulch-ready':'irrigation-ready'):'irrigating');draw();schedule();
+    },resumeFertilizer(x,width){
+      entered=true;targets.hidden=false;lastTime=undefined;strawCoverage=.4;this.fit(x,width);setPhase('fertilizer-ready');draw();schedule();
     }};
 };

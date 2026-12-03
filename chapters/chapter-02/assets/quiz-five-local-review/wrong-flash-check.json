@@ -1,0 +1,137 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "nextLow": {
+        "shadow": "rgba(239, 255, 69, 0.204) 0px 0px 2.07157px 0px, rgba(239, 255, 69, 0) 0px 0px 0.0357856px 0px inset",
+        "border": "rgb(184, 200, 85)",
+        "x": 904.796875,
+        "y": 507.609375,
+        "w": 85.203125,
+        "h": 44,
+        "running": true
+      },
+      "nextHigh": {
+        "shadow": "rgba(239, 255, 69, 0.8) 0px 0px 11.9826px 0px, rgba(239, 255, 69, 0.267) 0px 0px 4.99128px 0px inset",
+        "border": "rgb(245, 255, 103)",
+        "x": 904.796875,
+        "y": 507.609375,
+        "w": 85.203125,
+        "h": 44,
+        "running": true
+      },
+      "nextPulse": true,
+      "nextClickWorks": true,
+      "completion": {
+        "panel": {
+          "x": 328.6640625,
+          "y": 661.421875,
+          "w": 622.671875,
+          "h": 158.1875
+        },
+        "button": {
+          "x": 756.6640625,
+          "y": 749.609375,
+          "w": 168.671875,
+          "h": 52
+        },
+        "ending": {
+          "x": 536.6640625,
+          "y": 758.8125,
+          "w": 208,
+          "h": 33.59375
+        },
+        "pulse": true,
+        "overflow": false
+      },
+      "rewardClickWorks": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "red": {
+        "color": "rgb(124, 41, 41)",
+        "opacity": "1",
+        "disabled": true,
+        "animations": 1
+      },
+      "dim": {
+        "color": "rgb(41, 48, 45)",
+        "opacity": "0.55",
+        "disabled": true,
+        "running": 0
+      },
+      "secondWrongFlashes": true,
+      "oldWrongStaysDim": true,
+      "correctHasNoRedFlash": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "nextLow": {
+        "shadow": "rgba(239, 255, 69, 0.2) 0px 0px 2.01766px 0px, rgba(239, 255, 69, 0) 0px 0px 0.00882984px 0px inset",
+        "border": "rgb(184, 200, 85)",
+        "x": 130,
+        "y": 711.609375,
+        "w": 232,
+        "h": 44,
+        "running": true
+      },
+      "nextHigh": {
+        "shadow": "rgba(239, 255, 69, 0.8) 0px 0px 11.9823px 0px, rgba(239, 255, 69, 0.267) 0px 0px 4.99117px 0px inset",
+        "border": "rgb(245, 255, 103)",
+        "x": 130,
+        "y": 711.609375,
+        "w": 232,
+        "h": 44,
+        "running": true
+      },
+      "nextPulse": true,
+      "nextClickWorks": true,
+      "completion": {
+        "panel": {
+          "x": 16,
+          "y": 599.84375,
+          "w": 358,
+          "h": 169.765625
+        },
+        "button": {
+          "x": 226,
+          "y": 707.609375,
+          "w": 130,
+          "h": 48
+        },
+        "ending": {
+          "x": 170.5,
+          "y": 672.421875,
+          "w": 156,
+          "h": 21
+        },
+        "pulse": true,
+        "overflow": false
+      },
+      "rewardClickWorks": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "red": {
+        "color": "rgb(124, 41, 41)",
+        "opacity": "1",
+        "disabled": true,
+        "animations": 1
+      },
+      "dim": {
+        "color": "rgb(41, 48, 45)",
+        "opacity": "0.55",
+        "disabled": true,
+        "running": 0
+      },
+      "secondWrongFlashes": true,
+      "oldWrongStaysDim": true,
+      "correctHasNoRedFlash": true
+    }
+  ],
+  "consoleErrors": []
+}

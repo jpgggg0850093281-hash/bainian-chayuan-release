@@ -127,7 +127,7 @@ async function createScene() {
   function panel(speaker, line, actions = [], focus = true) {
     const isQuiz=speaker.startsWith('阿仁伯・茶園小問答');
     chapterPanel.classList.toggle('irrigation-quiz',isQuiz);
-    chapterPanel.classList.remove('quiz-invitation');
+    chapterPanel.classList.remove('quiz-invitation','quiz-completion');
     document.querySelector('#quiz-host').hidden=!isQuiz;
     chapterPanel.classList.toggle('chapter-ending',speaker==='第二章完成・守水人');
     panelSpeaker.textContent = speaker;
@@ -264,11 +264,12 @@ async function createScene() {
     showIrrigationQuestion();
   }
 
-  function showIrrigationQuestion(){
+  function showIrrigationQuestion(flashWrongId=null){
     const state=irrigationQuiz.state;
+    if(state.last&&state.resolved){showQuizCompletion(state);return;}
     const actions=state.choices.map(choice=>({label:choice.text,run:()=>{
       if(task!=="report"||!irrigationQuiz.answer(choice.id))return;
-      showIrrigationQuestion();
+      showIrrigationQuestion(choice.correct?null:choice.id);
     }}));
     if(state.resolved)actions.push({label:state.last?'領取紀念幣':'下一題',run:()=>{
       if(task!=="report"||!irrigationQuiz.advance())return;
@@ -278,6 +279,7 @@ async function createScene() {
     const speech=document.querySelector('#quiz-speech');speech.hidden=!state.feedback;
     const speechCopy=document.querySelector('#quiz-speech-copy');speechCopy.textContent=state.feedback;speechCopy.scrollTop=0;
     if(state.resolved)controls.lastElementChild.classList.add('quiz-next');
+    if(state.resolved&&!state.last)controls.lastElementChild.classList.add('quiz-next-pulse');
     chapterPanel.dataset.quizQuestion=String(state.number);
     chapterPanel.dataset.quizFeedback=state.status;
     chapterPanel.dataset.quizAllFirstTry=String(state.allFirstTry);
@@ -285,9 +287,26 @@ async function createScene() {
       const button=controls.children[i];button.classList.add('quiz-choice');button.dataset.quizChoice=choice.id;button.disabled=choice.disabled;
       if(choice.discarded){button.style.background='#29302d';button.style.color='#a5ada8';button.style.borderColor='#65726b';}
       else button.style.opacity='1';
+      if(choice.id===flashWrongId)button.classList.add('quiz-wrong-flash');
       if(choice.markedCorrect){button.style.borderColor='#91ef9b';button.style.background='#143d25';button.style.color='#e6ffdf';button.style.boxShadow='0 0 10px #4ed86665';button.setAttribute('aria-label',choice.text+'，正確答案');}
     });
     fitQuizOptions();
+  }
+
+  function showQuizCompletion(state){
+    panel('阿仁伯','');
+    chapterPanel.classList.add('quiz-completion');
+    chapterPanel.dataset.quizQuestion=String(state.number);
+    chapterPanel.dataset.quizFeedback=state.status;
+    chapterPanel.dataset.quizAllFirstTry=String(state.allFirstTry);
+    document.querySelector('#quiz-speech').hidden=true;
+    const ending=document.createElement('span');ending.className='quiz-completion-ending';
+    const reassurance=document.createElement('span');reassurance.textContent='阿仁伯就放心了。';ending.append(reassurance);
+    const reward=actionButton({label:'領取紀念幣',run:()=>{
+      if(task!=="report"||!irrigationQuiz.advance())return;
+      if(irrigationQuiz.finished)finishReport();
+    }},ending);reward.classList.add('quiz-reward');
+    panelLine.replaceChildren(document.createTextNode('很棒，看來你都學會了！'),document.createElement('br'),document.createTextNode('茶園有你照顧，'),ending);
   }
 
   function fitQuizOptions(){
@@ -426,7 +445,7 @@ async function createScene() {
     if(token!==gardenChangeToken||!repairDemo.open)return;openGarden();
   }
   function openGarden(){
-    repairFrame.src='garden.html?v=garden-handoff-1';
+    repairFrame.src='garden.html?v=mobile-frame-wet-4';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
