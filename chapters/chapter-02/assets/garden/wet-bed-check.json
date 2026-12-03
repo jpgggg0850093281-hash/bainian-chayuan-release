@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "soil": 12,
+      "wetSoil": 12,
+      "protectedDifferences": 0,
+      "outsideDifferences": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "soil": 12,
+      "wetSoil": 12,
+      "protectedDifferences": 0,
+      "outsideDifferences": 0
+    }
+  ],
+  "consoleErrors": []
+}

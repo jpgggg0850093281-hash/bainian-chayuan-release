@@ -10,25 +10,25 @@ window.createChapterTwoPruneBefore=({canvas,status,line,onComplete})=>{
     {box:[372,22,44,40],point:[391,44],anchor:[375,59],paths:[[[375,59],[385,49],[398,40]],[[392,47],[399,30]]]},
   ];
   const duration=1650,closedAt=650,detachAt=760,angle=-2.1;
-  let entered=false,loaded=false,cropX=0,width=480,index=0,phase='prune-before',raf=0,lastTime,elapsed=0;
+  let entered=false,loaded=false,cropX=0,width=480,sceneScale=1,index=0,phase='prune-before',raf=0,lastTime,elapsed=0;
   const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{const t=clamp(x);return t*t*(3-2*t);};
   function setPhase(next){
     phase=next;Object.assign(canvas.dataset,{mode:'pruning',phase:next,pruning:next==='prune-complete'?'after':'before',camera:'independent-pixel',sourceVersion:'independent-1',pruneCompleted:String(index),pruneRemaining:String(steps.length-index)});
     button.hidden=next!=='prune-before';button.disabled=next!=='prune-before';button.setAttribute('aria-label',`修剪第${index+1}處閃爍黃光枝條`);
     if(next==='prune-before'){line.textContent='點黃色閃爍範圍裡的枝條，讓剪刀夾剪。';status.textContent=`跟著閃爍紅箭頭，修剪第 ${index+1}／${steps.length} 處。`;}
     else if(next==='prune-cutting'){line.textContent='剪刀閉合剪斷後，枝葉才會掉落。';status.textContent='修剪中…';}
-    else if(next==='prune-complete'){line.textContent='需要整理的枝條修剪好了，回去和阿仁伯聊聊吧。';status.textContent='修剪完成，稻草與濕土保留。';onComplete?.();}
+    else if(next==='prune-complete'){line.textContent='枯枝整理好了，接著再適量施加有機肥料。';status.textContent='修剪完成，點「施加有機肥料」繼續。';onComplete?.();}
     placeTarget();
   }
   function placeTarget(){
     if(!entered||index>=steps.length)return;
-    const r=canvas.getBoundingClientRect(),box=stage.getBoundingClientRect(),scale=Math.min(r.width/width,r.height/270);
-    const left=r.left-box.left+(r.width-width*scale)/2,top=r.top-box.top+(r.height-270*scale)/2;
+    const r=canvas.getBoundingClientRect(),box=stage.getBoundingClientRect(),frameScale=Math.min(r.width/width,r.height/canvas.height),scale=frameScale*sceneScale;
+    const left=r.left-box.left+(r.width-width*frameScale)/2,top=r.top-box.top+(r.height-canvas.height*frameScale)/2;
     const [x,y,w,h]=steps[index].box,hitWidth=Math.max(44,w*scale),hitHeight=Math.max(44,h*scale);
     Object.assign(button.style,{left:(left+(x-cropX+w/2)*scale-hitWidth/2)+'px',top:(top+(y+h/2)*scale-hitHeight/2)+'px',width:hitWidth+'px',height:hitHeight+'px'});
   }
   function fit(phone){
-    if(!entered)return;cropX=phone?64:0;width=phone?352:480;canvas.width=width;canvas.height=270;
+    if(!entered)return;cropX=phone?40:0;width=phone?352:480;sceneScale=phone ? .88 : 1;canvas.width=width;canvas.height=phone?252:270;
     canvas.dataset.view=phone?'three-trees':'five-trees';canvas.dataset.treeCount=phone?'3':'5';
     canvas.setAttribute('aria-label','像素剪刀修剪茶樹，閃爍黃光與紅箭頭標示待剪枝條');draw(performance.now());placeTarget();
   }
@@ -63,7 +63,10 @@ window.createChapterTwoPruneBefore=({canvas,status,line,onComplete})=>{
   }
   function draw(time){
     if(!entered||!loaded)return;
-    ctx.clearRect(0,0,width,270);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(-cropX,0);ctx.drawImage(images[0],0,0);
+    ctx.clearRect(0,0,width,canvas.height);ctx.save();ctx.imageSmoothingEnabled=false;ctx.scale(sceneScale,sceneScale);ctx.translate(-cropX,0);ctx.drawImage(images[0],0,0);
+    // Match mobile tree spacing and pipe height to the field camera. Extend only
+    // the existing bottom straw texture into the small newly visible foreground.
+    if(sceneScale<1)for(let y=270;y<290;y+=5)ctx.drawImage(images[0],0,265,480,5,0,y,480,5);
     for(let i=0;i<steps.length;i++)shoot(i);
     if(phase==='prune-cutting')tool();else Object.assign(canvas.dataset,{shearsOpacity:'0',shearsOpening:'0',shootDetached:'false'});
     hint(time);ctx.restore();
@@ -81,5 +84,5 @@ window.createChapterTwoPruneBefore=({canvas,status,line,onComplete})=>{
   document.addEventListener('visibilitychange',()=>{lastTime=undefined;if(document.hidden){cancelAnimationFrame(raf);raf=0;}else schedule();});
   addEventListener('pagehide',()=>{entered=false;cancelAnimationFrame(raf);});new ResizeObserver(placeTarget).observe(stage);
   const ready=Promise.all([...images.map(i=>i.decode()),pixelShears.ready]).then(()=>{loaded=true;});
-  return {ready,fit,enter(phone){entered=true;targets.hidden=false;fit(phone);setPhase('prune-before');draw(performance.now());schedule();}};
+  return {ready,fit,leave(){entered=false;targets.hidden=true;cancelAnimationFrame(raf);raf=0;},enter(phone){entered=true;targets.hidden=false;fit(phone);setPhase('prune-before');draw(performance.now());schedule();}};
 };

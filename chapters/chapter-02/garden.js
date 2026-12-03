@@ -1,14 +1,14 @@
-/* Player-driven care order: water, observe recovery, fertilize, mulch, prune. */
+/* Water, mulch, observed recovery, prune, then organic fertilizer. */
 (() => {
   const canvas=document.querySelector('#garden-scene');
   const toggle=document.querySelector('#irrigation-toggle');
   const pruneStart=document.querySelector('#prune-start');
   const complete=document.querySelector('#garden-complete');
-  const recoveryNext=document.querySelector('#recovery-next'),recoveryTime=document.querySelector('#recovery-time');
+  const fertilizerStart=document.querySelector('#fertilizer-start'),recoveryTime=document.querySelector('#recovery-time');
   const status=document.querySelector('#garden-status'),line=document.querySelector('#garden-line');
   const phoneView=matchMedia('(max-width:600px) and (orientation:portrait)');
   let loaded=false,mode='field',pruneLoaded=false;
-  const prune=window.createChapterTwoPruneBefore({canvas,status,line,onComplete(){complete.hidden=false;}});
+  const prune=window.createChapterTwoPruneBefore({canvas,status,line,onComplete(){fertilizerStart.hidden=false;}});
   const field=window.createChapterTwoField({canvas,status,line,onPhase(phase){
     document.body.dataset.recovering=String(phase==='recovery-wait');
     const watering=['irrigation-ready','irrigating'].includes(phase);
@@ -16,27 +16,30 @@
     toggle.setAttribute('aria-pressed',String(phase==='irrigating'));
     toggle.textContent=phase==='irrigating'?'關閉滴灌':'啟動滴灌';
     pruneStart.hidden=phase!=='pruning-ready';pruneStart.disabled=!pruneLoaded;
-    recoveryNext.hidden=phase!=='recovery-observe';
-    recoveryNext.textContent='施加有機肥料';
-    recoveryTime.hidden=phase!=='recovery-observe';
-    canvas.setAttribute('aria-label',phase.startsWith('fertiliz')?'茶樹根部整區，點閃爍的黃色範圍施加有機肥料':phase.startsWith('mulch')?'已施有機肥料的茶園，點相同的閃爍黃色範圍鋪草':phase.startsWith('recovery')?'補水後的茶園，濕土保留，等待持續觀察':phase==='pruning-ready'?'已施有機肥料並鋪草的茶園，準備前往修剪':'灌溉管線沿樹根供水，觀察土壤逐漸濕潤');
+    fertilizerStart.hidden=true;complete.hidden=phase!=='care-complete';
+    recoveryTime.hidden=phase!=='pruning-ready';
+    canvas.setAttribute('aria-label',phase.startsWith('fertiliz')?'修剪後的茶園，點閃爍的黃色範圍施加有機肥料':phase.startsWith('mulch')?'已補水的茶園，點閃爍黃色範圍鋪設稻草':phase==='recovery-wait'?'已補水並鋪草的茶園，等待持續觀察':phase==='pruning-ready'?'茶樹狀況好轉，準備評估修剪枯枝':phase==='care-complete'?'茶園照顧已完成，稻草與濕土保留':'灌溉管線沿樹根供水，觀察土壤逐漸濕潤');
   }});
   function fit(){
     if(mode==='pruning'){prune.fit(phoneView.matches);return;}
-    const width=phoneView.matches?288:480;canvas.width=width;canvas.height=270;
+    const width=phoneView.matches?352:480;canvas.width=width;canvas.height=phoneView.matches?252:270;
     canvas.dataset.view=phoneView.matches?'three-trees':'five-trees';
-    if(loaded)field.fit(phoneView.matches?112:0,width);
+    if(loaded)field.fit(phoneView.matches?112:0,phoneView.matches?288:480);
   }
   toggle.addEventListener('click',()=>field.toggleWater());
-  recoveryNext.addEventListener('click',()=>field.advanceRecovery());
   function enterPruning(){
     if(!pruneLoaded)return;
-    mode='pruning';document.body.dataset.gardenMode='pruning';field.leave();toggle.hidden=true;pruneStart.hidden=true;recoveryNext.hidden=true;recoveryTime.hidden=true;
+    mode='pruning';document.body.dataset.gardenMode='pruning';field.leave();toggle.hidden=true;pruneStart.hidden=true;fertilizerStart.hidden=true;complete.hidden=true;recoveryTime.hidden=true;
     prune.enter(phoneView.matches);
   }
   pruneStart.addEventListener('click',enterPruning);
+  fertilizerStart.addEventListener('click',()=>{
+    if(mode!=='pruning'||canvas.dataset.phase!=='prune-complete')return;
+    prune.leave();mode='field';document.body.dataset.gardenMode='field';fit();
+    field.resumeFertilizer(phoneView.matches?112:0,phoneView.matches?288:480);
+  });
   complete.addEventListener('click',()=>{
-    if(canvas.dataset.phase!=='prune-complete')return;
+    if(canvas.dataset.phase!=='care-complete')return;
     if(parent!==window)parent.postMessage({type:'chapter02-garden-complete'},location.origin);
     else location.href='./?preview=quiz';
   });
@@ -44,7 +47,7 @@
     pruneStart.textContent='修剪圖片載入失敗，請重新整理';pruneStart.disabled=true;
   });
   phoneView.addEventListener('change',fit);
-  field.ready.then(async()=>{loaded=true;fit();field.enter(phoneView.matches?112:0,canvas.width);
+  field.ready.then(async()=>{loaded=true;fit();field.enter(phoneView.matches?112:0,phoneView.matches?288:480);
     if(new URLSearchParams(location.search).get('review')==='prune-before'){
       await prune.ready;pruneLoaded=true;enterPruning();
     }
