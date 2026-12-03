@@ -25,7 +25,7 @@ window.createChapterTwoPruneBefore=({canvas,status,line,onComplete})=>{
     const r=canvas.getBoundingClientRect(),box=stage.getBoundingClientRect(),frameScale=Math.min(r.width/width,r.height/canvas.height),scale=frameScale*sceneScale;
     const left=r.left-box.left+(r.width-width*frameScale)/2,top=r.top-box.top+(r.height-canvas.height*frameScale)/2;
     const [x,y,w,h]=steps[index].box,hitWidth=Math.max(44,w*scale),hitHeight=Math.max(44,h*scale);
-    Object.assign(button.style,{left:(left+(x-cropX+w/2)*scale-hitWidth/2)+'px',top:(top+(y+h/2)*scale-hitHeight/2)+'px',width:hitWidth+'px',height:hitHeight+'px'});
+    Object.assign(button.style,{left:Math.max(0,Math.min(box.width-hitWidth,left+(x-cropX+w/2)*scale-hitWidth/2))+'px',top:Math.max(0,Math.min(box.height-hitHeight,top+(y+h/2)*scale-hitHeight/2))+'px',width:hitWidth+'px',height:hitHeight+'px'});
   }
   function fit(phone){
     if(!entered)return;cropX=phone?40:0;width=phone?352:480;sceneScale=phone ? .88 : 1;canvas.width=width;canvas.height=phone?252:270;

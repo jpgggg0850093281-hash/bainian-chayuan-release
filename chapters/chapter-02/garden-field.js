@@ -84,9 +84,12 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     if(!entered)return;
     const r=canvas.getBoundingClientRect(),box=stage.getBoundingClientRect();
     const frameScale=Math.min(r.width/canvas.width,r.height/canvas.height),scale=frameScale*canvas.width/cropWidth;
-    action.style.left=(r.left-box.left+(r.width-canvas.width*frameScale)/2+8*scale)+'px';
-    action.style.top=(r.top-box.top+(r.height-canvas.height*frameScale)/2+121*scale)+'px';
-    action.style.width=((cropWidth-16)*scale)+'px';action.style.height=(62*scale)+'px';
+    const left=r.left-box.left+(r.width-canvas.width*frameScale)/2+8*scale;
+    const top=r.top-box.top+(r.height-canvas.height*frameScale)/2+121*scale;
+    const hitLeft=Math.max(0,left),hitTop=Math.max(0,top);
+    action.style.left=hitLeft+'px';action.style.top=hitTop+'px';
+    action.style.width=Math.max(0,Math.min(box.width,left+(cropWidth-16)*scale)-hitLeft)+'px';
+    action.style.height=Math.max(0,Math.min(box.height,top+62*scale)-hitTop)+'px';
   }
   function pixelLine(x0,y0,x1,y1,color,clipToBed=false){
     x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);

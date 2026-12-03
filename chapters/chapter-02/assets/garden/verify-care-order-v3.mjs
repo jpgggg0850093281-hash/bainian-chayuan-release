@@ -9,12 +9,17 @@ const checks=String.raw`
  const layout=()=>ev('(()=>{const c=document.querySelector("canvas"),r=c.getBoundingClientRect(),s=Math.min(r.width/c.width,r.height/c.height),f=document.querySelector("footer").getBoundingClientRect();return {x:r.x+(r.width-c.width*s)/2,y:r.y+(r.height-c.height*s)/2,w:c.width*s,h:c.height*s,footerY:f.y,canvasW:c.width,canvasH:c.height}})()');
  const click=async selector=>{const p=await ev('(()=>{const b=document.querySelector('+JSON.stringify(selector)+'),r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,ok:!b.hidden&&!b.disabled&&r.width>=44&&r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}})()');assert(p.ok,'Unavailable '+selector);for(const type of ['mousePressed','mouseReleased'])await S('Input.dispatchMouseEvent',{type,x:p.x,y:p.y,button:'left',clickCount:1});};
  const results=[];
- for(const [width,height,trees] of [[1280,900,5],[390,844,3],[390,667,3]]){
+ for(const [width,height,trees] of [[1280,900,5],[390,844,3],[390,667,3],[390,568,3]]){
    await S('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});await S('Page.navigate',{url});
    await wait('document.body.dataset.ready==="true"','scene');assert(await phase()==='irrigation-ready','Wrong start');
    const baseline=await layout(),layouts=[];
    const checkLayout=async label=>{const r=await layout();if(width<600){assert(r.canvasW===352&&r.canvasH===252,'Different mobile canvas '+label);for(const k of ['x','y','w','h','footerY'])assert(Math.abs(r[k]-baseline[k])<1,'Layout jumped '+label+' '+k);}layouts.push({phase:label,...r});};
    await checkLayout('irrigation-ready');
+   if(width<600){
+     const dialog=await ev('(()=>{const d=document.querySelector(".garden-dialog"),r=d.getBoundingClientRect();return {height:r.height,scrollable:d.scrollHeight>d.clientHeight};})()');
+     assert(dialog.height<=104,'Dialogue still oversized');assert(baseline.w>=width*1.1,'Game scene not enlarged');
+     await shot('mobile-larger-scene-'+width+'x'+height+'.png');
+   }
    await ev('window.wetTestDry=document.querySelector("canvas").getContext("2d").getImageData(0,0,document.querySelector("canvas").width,document.querySelector("canvas").height).data');
    assert(await ev('document.querySelector("canvas").dataset.treeCount')===String(trees),'Wrong crop');
    await click('#irrigation-toggle');await sleep(950);
