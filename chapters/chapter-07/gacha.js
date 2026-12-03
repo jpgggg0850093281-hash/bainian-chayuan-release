@@ -647,27 +647,38 @@
     phase = "insert";
     show("硬幣正在滑入投幣口", "略過動畫", () => skip?.());
     let clink = false;
-    animate(1050, p => {
-      if (!clink && p >= .78) {
+    animate(2100, p => {
+      const elapsed = p * 2100;
+      const insertion = clamp((elapsed - 600) / 1500);
+      if (!clink && insertion >= .87) {
         clink = true;
         sfx("coin-insert", { volume: .8 });
       }
-      machine(0, false, p > .83);
-      const arc = ease(clamp(p / .78));
-      const slot = clamp((p - .78) / .22);
+      machine(0, false, insertion >= .87 && insertion < .98);
       const slotX = CX + 63;
       const slotY = machineY() + 234;
-      if (p < .98) {
+      // Start at the exact position, size and facing used by the waiting coin.
+      // This endpoint also matches the first frame of the reference sequence.
+      if (elapsed < 600) {
+        const travel = ease(clamp(elapsed / 600));
+        coin(mix(48, slotX + 48, travel),
+          mix(machineY() + 323, slotY, travel) - 65 * Math.sin(travel * Math.PI),
+          mix(78, 32, travel));
+        return;
+      }
+      const approach = ease(clamp(insertion / .34));
+      const turn = ease(clamp((insertion - .34) / .25));
+      const slide = clamp((insertion - .59) / .27);
+      if (insertion < .86) {
         ctx.save();
-        if (slot > 0) {
+        if (slide > 0) {
           ctx.beginPath();
-          ctx.rect(sceneLeft(), 0, slotX + 5 - sceneLeft(), H);
+          ctx.rect(slotX - 1, 0, sceneWidth, H);
           ctx.clip();
         }
-        const height = mix(93, 39, arc);
-        coin(mix(48, slotX, arc) + slot * 20,
-          mix(slotY + 89, slotY, arc) - 105 * Math.sin(arc * Math.PI),
-          height, arc >= .97 ? 60 : 780 * arc, mix(93, 30, arc), Math.max(2, Math.round(height * .10)));
+        const size = mix(32, 21, approach);
+        coin(mix(slotX + 48, slotX + 2, approach) - slide * 13, slotY,
+          size, 60 * turn, mix(size, 4, turn), turn > .1 ? 1 : 0);
         ctx.restore();
       }
     }, () => {
