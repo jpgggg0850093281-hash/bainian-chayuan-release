@@ -408,8 +408,25 @@ async function createScene() {
 
   const repairDemo=document.querySelector('#repair-demo');
   const repairFrame=document.querySelector('#repair-demo-frame');
+  const gardenTransition=document.createElement('div');gardenTransition.id='garden-transition';gardenTransition.hidden=true;gardenTransition.textContent='前往茶園…';gardenTransition.setAttribute('role','status');repairDemo.append(gardenTransition);
+  let gardenChanging=false,gardenChangeToken=0,gardenChangeTimeout;
+  const reducedTransition=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resetGardenTransition(){clearTimeout(gardenChangeTimeout);gardenChangeToken++;gardenChanging=false;gardenTransition.getAnimations().forEach(a=>a.cancel());gardenTransition.hidden=true;document.querySelector('#close-repair-demo').disabled=false;}
+  async function finishGardenTransition(){
+    if(!gardenChanging)return;
+    const token=gardenChangeToken;
+    try{await gardenTransition.animate([{opacity:1},{opacity:0}],{duration:reducedTransition()?0:450,fill:'forwards'}).finished;}catch{return;}
+    if(token===gardenChangeToken)resetGardenTransition();
+  }
+  async function moveFromRepairToGarden(){
+    if(gardenChanging)return;gardenChanging=true;const token=++gardenChangeToken;
+    gardenTransition.hidden=false;document.querySelector('#close-repair-demo').disabled=true;
+    gardenChangeTimeout=setTimeout(()=>{if(token===gardenChangeToken)resetGardenTransition();},10000);
+    try{await gardenTransition.animate([{opacity:0},{opacity:1}],{duration:reducedTransition()?0:350,fill:'forwards'}).finished;}catch{return;}
+    if(token!==gardenChangeToken||!repairDemo.open)return;openGarden();
+  }
   function openGarden(){
-    repairFrame.src='garden.html?v=organic-care-2';
+    repairFrame.src='garden.html?v=garden-handoff-1';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
@@ -418,19 +435,20 @@ async function createScene() {
   document.querySelector('#close-repair-demo').addEventListener('click',()=>repairDemo.close());
   window.addEventListener('message',event=>{
     if(event.origin!==location.origin || event.source!==repairFrame.contentWindow)return;
+    if(event.data?.type==='chapter02-garden-ready'&&task==='garden'){finishGardenTransition();return;}
     if(event.data?.type==='chapter02-garden-complete'&&task==='garden'){
       repairDemo.close();repairFrame.removeAttribute('src');advance('report');report();return;
     }
     if(event.data?.type!=='chapter02-repair-complete'||task!=='repair')return;
     waterSummary="水管已換好墊片，左右兩顆螺栓已鎖緊，開閘試水後沒有漏水。";
-    advance('garden');openGarden();
+    advance('garden');moveFromRepairToGarden();
   });
-  repairDemo.addEventListener('close',()=>{lastFrame=undefined;render();scheduleFrame();});
+  repairDemo.addEventListener('close',()=>{resetGardenTransition();lastFrame=undefined;render();scheduleFrame();});
   function openValve() {
     if(task==='repair'){
       repairFrame.title='修水管';repairDemo.setAttribute('aria-label','水閥修理');
       document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離修理');
-      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=two-bolts-1';
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=garden-handoff-1'+(new URLSearchParams(location.search).get('preview')==='repair-handoff'?'&review=complete':'');
       if(!repairDemo.open)repairDemo.showModal();return;
     }
     if (valve.open) return;
@@ -1004,6 +1022,7 @@ async function createScene() {
   main.classList.remove("loading");
   // Explicit playtest entry; the normal chapter still starts at the introduction.
   if(new URLSearchParams(location.search).get('preview')==='quiz'){advance('report');report();}
+  else if(new URLSearchParams(location.search).get('preview')==='repair-handoff'){advance('repair');openValve();}
   else showQuest(false);
 }
 

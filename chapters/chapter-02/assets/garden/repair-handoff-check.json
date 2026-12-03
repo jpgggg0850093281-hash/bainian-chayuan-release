@@ -1,0 +1,25 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "button": "前往茶園",
+      "waitsForClick": true,
+      "coveredBeforeSceneChange": true,
+      "fadeOut": true,
+      "fadeIn": true,
+      "readyBeforeReveal": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "button": "前往茶園",
+      "waitsForClick": true,
+      "coveredBeforeSceneChange": true,
+      "fadeOut": true,
+      "fadeIn": true,
+      "readyBeforeReveal": true
+    }
+  ],
+  "consoleErrors": []
+}
