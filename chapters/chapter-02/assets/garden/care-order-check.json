@@ -1,0 +1,42 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "trees": 5,
+      "order": [
+        "irrigation",
+        "recovery-wait",
+        "recovery-observe",
+        "fertilizer",
+        "straw",
+        "pruning"
+      ],
+      "recoveryAutomatic": true,
+      "recoveryDurationMs": 3051,
+      "otherStepsManual": true,
+      "moistureTransitionMs": 2000,
+      "wetSoilPreserved": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "trees": 3,
+      "order": [
+        "irrigation",
+        "recovery-wait",
+        "recovery-observe",
+        "fertilizer",
+        "straw",
+        "pruning"
+      ],
+      "recoveryAutomatic": true,
+      "recoveryDurationMs": 3020,
+      "otherStepsManual": true,
+      "moistureTransitionMs": 2000,
+      "wetSoilPreserved": true
+    }
+  ],
+  "consoleErrors": [],
+  "scope": "Care order and recovery dialogue; pruning animation not reviewed."
+}
