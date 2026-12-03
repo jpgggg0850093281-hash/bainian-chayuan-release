@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "cuts": 3,
+      "noSourceVideo": true,
+      "fullyClosedBeforeDetach": true,
+      "finalPixelDifferences": 0,
+      "newQuizQuestions": 5
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cuts": 3,
+      "noSourceVideo": true,
+      "fullyClosedBeforeDetach": true,
+      "finalPixelDifferences": 0,
+      "newQuizQuestions": 5
+    }
+  ],
+  "consoleErrors": []
+}

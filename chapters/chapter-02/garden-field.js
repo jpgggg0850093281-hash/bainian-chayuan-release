@@ -1,4 +1,4 @@
-/* One shared soil area: fertilizer -> straw -> irrigation. No auto-started actions. */
+/* Irrigation -> three-second recovery -> fertilizer -> straw -> pruning. Other stages wait for player input. */
 window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   const ctx=canvas.getContext('2d'),stage=canvas.parentElement,image=new Image();
   const foreground=document.createElement('canvas');foreground.width=480;foreground.height=270;
@@ -9,7 +9,7 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   const action=document.createElement('button');action.type='button';action.id='field-action';action.className='field-action';
   targets.append(action);stage.append(targets);targets.hidden=true;
   let phase='loading',entered=false,cropX=0,cropWidth=480,raf=0,lastTime,elapsed=0;
-  const fertilizerOnly=new URLSearchParams(location.search).get('review')==='fertilizer';
+  const review=new URLSearchParams(location.search).get('review'),fertilizerOnly=review==='fertilizer';
   let fertilizerProgress=0,strawProgress=0,moisture=0,dryPixels,wetPixels;
   let seed=891;
   const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -56,23 +56,26 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   const straw=approvedStraw();
   const readyToClick=()=>phase==='fertilizer-ready'||(phase==='mulch-ready'&&!fertilizerOnly);
   function setPhase(next){
+    if(next==='recovery-wait'){elapsed=0;lastTime=undefined;}
     phase=next;canvas.dataset.phase=phase;canvas.dataset.mode='field';
     canvas.dataset.fertilizer=String(fertilizerProgress);canvas.dataset.straw=String(strawProgress);
     canvas.dataset.moisture=String(moisture);canvas.dataset.treeCount=cropWidth===288?'3':'5';
     action.hidden=!readyToClick();action.disabled=!readyToClick();
-    action.setAttribute('aria-label',phase==='fertilizer-ready'?'點擊黃色範圍，一鍵施肥':'點擊黃色範圍，一鍵鋪草保水');
+    action.setAttribute('aria-label',phase==='fertilizer-ready'?'點擊黃色範圍，施加有機肥料':'點擊黃色範圍，一鍵鋪草保水');
     const copy={
-      'fertilizer-ready':['土壤已有適當水分。點閃爍的黃色範圍，幫茶樹施肥吧。','點擊黃色範圍，一鍵施肥。'],
-      fertilizing:['肥料正撒到茶樹周圍的土上。','正在施肥…'],
-      'mulch-ready':['肥料已撒好。再點同一個黃色範圍，鋪上稻草保水。','施肥完成，點同一範圍一鍵鋪草。'],
-      mulching:['稻草正鋪在施過肥的土壤上，下面的肥料會保留。','正在鋪草保水…'],
-      'irrigation-ready':['肥料和稻草都留好了，接著啟動滴灌。','點「啟動滴灌」開始供水。'],
+      'fertilizer-ready':['水分與樹況恢復後，再適量施加有機肥料。點黃色範圍吧。','點擊黃色範圍，施加有機肥料。'],
+      fertilizing:['有機肥料正撒到茶樹周圍的土上。','正在施加有機肥料…'],
+      'mulch-ready':['有機肥料已撒好。再點同一個黃色範圍，鋪上稻草保水。','有機肥料已施好，點同一範圍鋪草。'],
+      mulching:['稻草正鋪在施過肥的土壤上，下面的有機肥料會保留。','正在鋪草保水…'],
+      'irrigation-ready':['水管修好了，先把水慢慢送到根部附近，幫缺水的茶樹補水。','點「啟動滴灌」開始供水。'],
       irrigating:['水正送到根部，觀察土壤慢慢變深。','滴灌進行中…'],
-      'irrigation-complete':['這次先補水到這裡，接下來持續觀察茶樹。','滴灌已關閉，肥料、稻草與濕土保留。'],
+      'recovery-wait':['恢復中…','補水完成，接著持續照顧與觀察茶樹。'],
+      'recovery-observe':['持續觀察後，土壤水分已恢復，茶樹狀況也穩定了。現在再適量施加有機肥料。','確認水分與茶樹狀況恢復後，再繼續照顧。'],
+      'pruning-ready':['稻草能減少水分蒸發。接著看看茶樹，只整理需要修剪的枝條。','有機肥料、稻草和濕土保留，準備前往修剪。'],
     }[phase];
     if(copy){line.textContent=copy[0];status.textContent=copy[1];}
     if(fertilizerOnly&&phase==='mulch-ready'){
-      line.textContent='肥料已撒在樹根周圍的土壤上。';status.textContent='施肥完成。';
+      line.textContent='有機肥料已撒在樹根周圍的土壤上。';status.textContent='有機肥料施加完成。';
     }
     onPhase?.(phase);placeTarget();
   }
@@ -176,14 +179,16 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     ctx.drawImage(foreground,cropX,0,cropWidth,270,0,0,cropWidth,270);
     drawWater(time);
   }
-  function schedule(){if(entered&&!document.hidden&&!raf&&(readyToClick()||phase==='fertilizing'||phase==='mulching'||phase==='irrigating'))raf=requestAnimationFrame(tick);}
+  function schedule(){if(entered&&!document.hidden&&!raf&&(readyToClick()||phase==='fertilizing'||phase==='mulching'||phase==='irrigating'||phase==='recovery-wait'))raf=requestAnimationFrame(tick);}
   function tick(time){
     raf=0;if(document.hidden)return;
     const delta=lastTime===undefined?0:Math.min(80,time-lastTime);lastTime=time;
     if(phase==='fertilizing'||phase==='mulching'){
       elapsed+=delta;
       if(phase==='fertilizing')fertilizerProgress=Math.min(1,elapsed/1340);else strawProgress=Math.min(1,elapsed/1340);
-      if(elapsed>=1500)setPhase(phase==='fertilizing'?'mulch-ready':'irrigation-ready');
+      if(elapsed>=1500)setPhase(phase==='fertilizing'?'mulch-ready':'pruning-ready');
+    }else if(phase==='recovery-wait'){
+      elapsed+=delta;if(elapsed>=3000)setPhase('recovery-observe');
     }else if(phase==='irrigating'){
       moisture=Math.min(1,moisture+delta/2000);canvas.dataset.moisture=String(moisture);
       if(moisture===1)status.textContent='土壤已逐漸濕潤，可以關閉滴灌了。';
@@ -199,12 +204,14 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   addEventListener('pagehide',()=>cancelAnimationFrame(raf));new ResizeObserver(placeTarget).observe(stage);
   const ready=new Promise((resolve,reject)=>{image.onload=()=>{makeForeground();prepareGround();resolve();};image.onerror=()=>reject(Error('茶園圖片載入失敗'));});
   image.src='assets/garden/game/mulch-idle-tan-twigs-v1.png?v=1';
-  return {ready,enter(x,width){entered=true;targets.hidden=false;this.fit(x,width);setPhase('fertilizer-ready');draw();schedule();},
+  return {ready,enter(x,width){entered=true;targets.hidden=false;if(fertilizerOnly||review==='recovery')moisture=1;this.fit(x,width);setPhase(fertilizerOnly?'fertilizer-ready':review==='recovery'?'recovery-wait':'irrigation-ready');draw();schedule();},
     leave(){entered=false;targets.hidden=true;cancelAnimationFrame(raf);raf=0;},
     fit(x,width){cropX=width===288?112:x;cropWidth=width;if(entered){canvas.dataset.treeCount=width===288?'3':'5';placeTarget();draw();}},
     toggleWater(){
-      if(!['irrigation-ready','irrigating','irrigation-complete'].includes(phase))return;
-      lastTime=undefined;setPhase(phase==='irrigating'?(moisture===1?'irrigation-complete':'irrigation-ready'):'irrigating');draw();schedule();
+      if(!['irrigation-ready','irrigating'].includes(phase))return;
+      lastTime=undefined;setPhase(phase==='irrigating'?(moisture===1?'recovery-wait':'irrigation-ready'):'irrigating');draw();schedule();
+    },advanceRecovery(){
+      if(phase!=='recovery-observe')return;
+      setPhase('fertilizer-ready');draw();schedule();
     }};
 };
-

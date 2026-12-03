@@ -54,5 +54,37 @@
     ],
     "colors": 128,
     "dither": false
+  },
+  "prune-clean-background.png": {
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128,
+    "dither": false
+  },
+  "prune-shoot-a.png": {
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128,
+    "dither": false
+  },
+  "prune-shoot-b.png": {
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128,
+    "dither": false
+  },
+  "prune-shoot-c.png": {
+    "size": [
+      480,
+      270
+    ],
+    "colors": 128,
+    "dither": false
   }
 }

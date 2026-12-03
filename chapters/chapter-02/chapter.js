@@ -105,7 +105,7 @@ async function createScene() {
     repair: ["gate", "到水管旁，關閘並修好漏水的接合處。"],
     garden: [null, "水管修好了，前往茶園照顧土壤與茶樹。"],
     divide: ["gate", "在水車水閘分水。下游至少三格，上坡至少兩格。"],
-    report: ["uncle", "修管完成，回去告訴阿仁伯試水結果。"],
+    report: ["uncle", "茶園照顧完成，回阿仁伯身邊複習照顧茶樹的方法。"],
     done: [null, "乾日的水路已完成。"],
   };
 
@@ -125,7 +125,7 @@ async function createScene() {
   }
 
   function panel(speaker, line, actions = [], focus = true) {
-    const isQuiz=speaker.startsWith('阿仁伯・守水小問答');
+    const isQuiz=speaker.startsWith('阿仁伯・茶園小問答');
     chapterPanel.classList.toggle('irrigation-quiz',isQuiz);
     chapterPanel.classList.remove('quiz-invitation');
     document.querySelector('#quiz-host').hidden=!isQuiz;
@@ -247,7 +247,7 @@ async function createScene() {
   function report() {
     if(task!=="report")return;
     if(!irrigationQuizActive){
-      panel('阿仁伯','水管修好了，那我就來出幾個問題考考你，看看你有沒有真的學會。\n準備好了嗎？',[
+      panel('阿仁伯','茶園照顧好了，來複習滴灌、有機肥料、鋪草和修剪的重點。\n準備好了嗎？',[
         {label:'準備好了',run:()=>{
           if(task!=="report"||irrigationQuizActive)return;
           irrigationQuizActive=true;irrigationQuiz=new window.ChapterTwoIrrigationQuiz();
@@ -274,7 +274,7 @@ async function createScene() {
       if(task!=="report"||!irrigationQuiz.advance())return;
       if(irrigationQuiz.finished)finishReport();else showIrrigationQuestion();
     }});
-    panel(`阿仁伯・守水小問答（${state.number}/${state.total}）`,state.question,actions);
+    panel(`阿仁伯・茶園小問答（${state.number}/${state.total}）`,state.question,actions);
     const speech=document.querySelector('#quiz-speech');speech.hidden=!state.feedback;
     const speechCopy=document.querySelector('#quiz-speech-copy');speechCopy.textContent=state.feedback;speechCopy.scrollTop=0;
     if(state.resolved)controls.lastElementChild.classList.add('quiz-next');
@@ -409,7 +409,7 @@ async function createScene() {
   const repairDemo=document.querySelector('#repair-demo');
   const repairFrame=document.querySelector('#repair-demo-frame');
   function openGarden(){
-    repairFrame.src='garden.html?v=prune-v2-pixel-shears-14';
+    repairFrame.src='garden.html?v=organic-care-2';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
@@ -417,7 +417,11 @@ async function createScene() {
   }
   document.querySelector('#close-repair-demo').addEventListener('click',()=>repairDemo.close());
   window.addEventListener('message',event=>{
-    if(event.origin!==location.origin || event.source!==repairFrame.contentWindow || event.data?.type!=='chapter02-repair-complete' || task!=='repair')return;
+    if(event.origin!==location.origin || event.source!==repairFrame.contentWindow)return;
+    if(event.data?.type==='chapter02-garden-complete'&&task==='garden'){
+      repairDemo.close();repairFrame.removeAttribute('src');advance('report');report();return;
+    }
+    if(event.data?.type!=='chapter02-repair-complete'||task!=='repair')return;
     waterSummary="水管已換好墊片，左右兩顆螺栓已鎖緊，開閘試水後沒有漏水。";
     advance('garden');openGarden();
   });
@@ -1004,4 +1008,3 @@ async function createScene() {
 }
 
 createScene();
-
