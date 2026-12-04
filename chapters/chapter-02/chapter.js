@@ -371,7 +371,7 @@ async function createScene() {
     if (paused) render();
   });
   quest.addEventListener("click", () => showQuest());
-  document.querySelector("#story-book").addEventListener("click", () => panel("第二章・乾日的水路", "旱日裡，水管接合處仍不斷漏水。青禾先關閉總閥，拆下左右兩顆螺栓、更換墊片，再裝回鎖緊、開閘試水，最後向阿仁伯回報。"));
+  document.querySelector("#story-book").addEventListener("click", () => panel("第二章・乾日的水路", "最近高溫少雨，茶園缺水，水管也在漏水。青禾先修好水管、開閥試水，再前往茶園滴灌、鋪稻草保水。持續照顧、觀察茶樹好轉後，修剪枯枝、適量施加有機肥料，最後回阿仁伯身邊完成五題問答，領取紀念幣。"));
   document.querySelector("#coin-book").addEventListener("click", showCoinBook);
   new ResizeObserver(() => {
     const toolbar = document.querySelector(".scene-controls");
