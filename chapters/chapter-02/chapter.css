@@ -9,7 +9,19 @@
   top: .65rem;
   left: .65rem;
   margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: min(720px,calc(100% - 1.3rem));
+  border-color: #dce768;
+  animation: task-reminder-glow 1.2s ease-in-out infinite;
 }
+#garden-guide[hidden]{display:none}
+#garden-guide .task-alert{flex:0 0 auto;color:#f4ff47;font-size:22px;line-height:1;text-shadow:0 0 6px #efff45;animation:task-alert-pulse 1.2s ease-in-out infinite}
+#garden-guide .task-reminder-copy{min-width:0;line-height:1.45}
+@keyframes task-reminder-glow{0%,100%{border-color:#b6bf59;box-shadow:0 0 2px #efff4526}50%{border-color:#f4ff47;box-shadow:0 0 9px #efff458c}}
+@keyframes task-alert-pulse{0%,100%{opacity:.5;text-shadow:0 0 2px #efff4540}50%{opacity:1;text-shadow:0 0 8px #efff45}}
+@media(prefers-reduced-motion:reduce){#garden-guide,#garden-guide .task-alert{animation:none}#garden-guide{border-color:#efff45;box-shadow:0 0 5px #efff4555}}
 
 #field-view, #valve-workbench { overflow: auto; }
 #field-view #field-actions, #field-content { padding: .65rem; }

@@ -1,0 +1,509 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "trees": 5,
+      "order": [
+        "irrigation",
+        "straw",
+        "recovery",
+        "pruning",
+        "organic-fertilizer",
+        "quiz"
+      ],
+      "recoveryMs": 3768,
+      "wetPixels": {
+        "soil": 8,
+        "wetSoil": 8,
+        "protectedDifferences": 0
+      },
+      "layouts": [
+        {
+          "phase": "irrigation-ready",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "mulch-ready",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "mulching",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "recovery-wait",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "pruning-ready",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "prune-before",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "prune-complete",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "fertilizer-ready",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "fertilizing",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        },
+        {
+          "phase": "care-complete",
+          "x": 0,
+          "y": 48,
+          "w": 1280,
+          "h": 720,
+          "footerY": 816,
+          "canvasW": 480,
+          "canvasH": 270
+        }
+      ],
+      "freshStrawPixels": 15165,
+      "agedStrawPixels": 9738,
+      "wetSoilAndStrawPreserved": true,
+      "noEarlyFertilizer": true,
+      "noQuizBeforeFertilizer": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "trees": 3,
+      "order": [
+        "irrigation",
+        "straw",
+        "recovery",
+        "pruning",
+        "organic-fertilizer",
+        "quiz"
+      ],
+      "recoveryMs": 3063,
+      "wetPixels": {
+        "soil": 8,
+        "wetSoil": 8,
+        "protectedDifferences": 0
+      },
+      "layouts": [
+        {
+          "phase": "irrigation-ready",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "mulch-ready",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "mulching",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "recovery-wait",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "pruning-ready",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "prune-before",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "prune-complete",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "fertilizer-ready",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "fertilizing",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "care-complete",
+          "x": -27.300003051757812,
+          "y": 278.8534178300337,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 716,
+          "canvasW": 352,
+          "canvasH": 252
+        }
+      ],
+      "freshStrawPixels": 13859,
+      "agedStrawPixels": 8165,
+      "wetSoilAndStrawPreserved": true,
+      "noEarlyFertilizer": true,
+      "noQuizBeforeFertilizer": true
+    },
+    {
+      "width": 390,
+      "height": 667,
+      "trees": 3,
+      "order": [
+        "irrigation",
+        "straw",
+        "recovery",
+        "pruning",
+        "organic-fertilizer",
+        "quiz"
+      ],
+      "recoveryMs": 3029,
+      "wetPixels": {
+        "soil": 8,
+        "wetSoil": 8,
+        "protectedDifferences": 0
+      },
+      "layouts": [
+        {
+          "phase": "irrigation-ready",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "mulch-ready",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "mulching",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "recovery-wait",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "pruning-ready",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "prune-before",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "prune-complete",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "fertilizer-ready",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "fertilizing",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "care-complete",
+          "x": -27.300003051757812,
+          "y": 182.35343308882278,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 539,
+          "canvasW": 352,
+          "canvasH": 252
+        }
+      ],
+      "freshStrawPixels": 13859,
+      "agedStrawPixels": 8185,
+      "wetSoilAndStrawPreserved": true,
+      "noEarlyFertilizer": true,
+      "noQuizBeforeFertilizer": true
+    },
+    {
+      "width": 390,
+      "height": 568,
+      "trees": 3,
+      "order": [
+        "irrigation",
+        "straw",
+        "recovery",
+        "pruning",
+        "organic-fertilizer",
+        "quiz"
+      ],
+      "recoveryMs": 3024,
+      "wetPixels": {
+        "soil": 8,
+        "wetSoil": 8,
+        "protectedDifferences": 0
+      },
+      "layouts": [
+        {
+          "phase": "irrigation-ready",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "mulch-ready",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "mulching",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "recovery-wait",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "pruning-ready",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "prune-before",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "prune-complete",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "fertilizer-ready",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "fertilizing",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        },
+        {
+          "phase": "care-complete",
+          "x": -27.300003051757812,
+          "y": 132.85341783003372,
+          "w": 444.5999755859375,
+          "h": 318.29316433993256,
+          "footerY": 440,
+          "canvasW": 352,
+          "canvasH": 252
+        }
+      ],
+      "freshStrawPixels": 13859,
+      "agedStrawPixels": 8175,
+      "wetSoilAndStrawPreserved": true,
+      "noEarlyFertilizer": true,
+      "noQuizBeforeFertilizer": true
+    }
+  ],
+  "consoleErrors": []
+}

@@ -152,7 +152,9 @@ async function createScene() {
 
   function advance(next) {
     task = next;
-    guide.textContent = tasks[task][1];
+    const alert=document.createElement('span');alert.className='task-alert';alert.textContent='!';alert.setAttribute('aria-hidden','true');
+    const copy=document.createElement('span');copy.className='task-reminder-copy';copy.textContent='目前任務：'+tasks[task][1];
+    guide.replaceChildren(alert,copy);
     guide.hidden = !chapterPanel.hidden || task === "done";
     for (let i = 0; i < places.length; i += 1) {
       markerButtons[i].hidden = places[i].id !== tasks[task][0];
@@ -445,7 +447,7 @@ async function createScene() {
     if(token!==gardenChangeToken||!repairDemo.open)return;openGarden();
   }
   function openGarden(){
-    repairFrame.src='garden.html?v=fine-straw-1';
+    repairFrame.src='garden.html?v=pruned-field-1';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
@@ -1042,6 +1044,7 @@ async function createScene() {
   // Explicit playtest entry; the normal chapter still starts at the introduction.
   if(new URLSearchParams(location.search).get('preview')==='quiz'){advance('report');report();}
   else if(new URLSearchParams(location.search).get('preview')==='repair-handoff'){advance('repair');openValve();}
+  else if(new URLSearchParams(location.search).get('preview')==='task-guide'){advance('garden');setPanelVisible(false);}
   else showQuest(false);
 }
 
