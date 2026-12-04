@@ -1,0 +1,77 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "guide": {
+        "text": "!目前任務：水管修好了，前往茶園照顧土壤與茶樹。",
+        "hidden": false,
+        "inside": true
+      },
+      "buttons": [
+        {
+          "selector": "#irrigation-toggle",
+          "frames": 78,
+          "stableGeometry": true,
+          "animatedShadow": true
+        },
+        {
+          "selector": "#prune-start",
+          "frames": 79,
+          "stableGeometry": true,
+          "animatedShadow": true
+        },
+        {
+          "selector": "#fertilizer-start",
+          "frames": 72,
+          "stableGeometry": true,
+          "animatedShadow": true
+        },
+        {
+          "selector": "#garden-complete",
+          "frames": 79,
+          "stableGeometry": true,
+          "animatedShadow": true
+        }
+      ],
+      "reducedMotion": true
+    },
+    {
+      "width": 390,
+      "height": 667,
+      "guide": {
+        "text": "!目前任務：水管修好了，前往茶園照顧土壤與茶樹。",
+        "hidden": false,
+        "inside": true
+      },
+      "buttons": [
+        {
+          "selector": "#irrigation-toggle",
+          "frames": 80,
+          "stableGeometry": true,
+          "animatedShadow": true
+        },
+        {
+          "selector": "#prune-start",
+          "frames": 79,
+          "stableGeometry": true,
+          "animatedShadow": true
+        },
+        {
+          "selector": "#fertilizer-start",
+          "frames": 79,
+          "stableGeometry": true,
+          "animatedShadow": true
+        },
+        {
+          "selector": "#garden-complete",
+          "frames": 79,
+          "stableGeometry": true,
+          "animatedShadow": true
+        }
+      ],
+      "reducedMotion": true
+    }
+  ],
+  "consoleErrors": []
+}

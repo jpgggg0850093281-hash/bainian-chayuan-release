@@ -5,12 +5,17 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   const foregroundContext=foreground.getContext('2d');
   const ground=document.createElement('canvas');ground.width=480;ground.height=270;
   const groundContext=ground.getContext('2d');
+  // Reuse the approved foliage to cover the twig baked into the field plate.
+  // Keep this separate from soil/leaf-color caches and only reveal it after pruning.
+  const prunedCanopy=document.createElement('canvas');prunedCanopy.width=480;prunedCanopy.height=70;
+  let pruned=new URLSearchParams(location.search).get('review')==='fertilizer';
   const targets=document.createElement('div');targets.className='mulch-targets';
   const action=document.createElement('button');action.type='button';action.id='field-action';action.className='field-action';
   targets.append(action);stage.append(targets);targets.hidden=true;
   let phase='loading',entered=false,cropX=0,cropWidth=480,raf=0,lastTime,elapsed=0;
   const review=new URLSearchParams(location.search).get('review'),fertilizerOnly=review==='fertilizer';
   let fertilizerProgress=0,strawProgress=0,strawCoverage=1,moisture=0,dryPixels,wetPixels,cachedGroundMoisture=-1;
+  let leafVigor=0,cachedLeafVigor=-1,leafState,foregroundLeafState,foregroundPixels;
   let seed=891;
   const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -40,9 +45,12 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   const readyToClick=()=>phase==='fertilizer-ready'||(phase==='mulch-ready'&&!fertilizerOnly);
   function setPhase(next){
     if(next==='recovery-wait'){elapsed=0;lastTime=undefined;}
+    if(['pruning-ready','fertilizer-ready','care-complete'].includes(next))leafVigor=1;
     phase=next;canvas.dataset.phase=phase;canvas.dataset.mode='field';
     canvas.dataset.fertilizer=String(fertilizerProgress);canvas.dataset.straw=String(strawProgress);
     canvas.dataset.strawCoverage=String(strawCoverage);
+    canvas.dataset.leafVigor=String(leafVigor);
+    canvas.dataset.pruning=pruned?'after':'before';
     canvas.dataset.moisture=String(moisture);canvas.dataset.treeCount=cropWidth===288?'3':'5';
     action.hidden=!readyToClick();action.disabled=!readyToClick();
     action.setAttribute('aria-label',phase==='fertilizer-ready'?'點擊黃色範圍，施加有機肥料':'點擊黃色範圍，一鍵鋪草保水');
@@ -104,8 +112,17 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   function prepareGround(){
     groundContext.imageSmoothingEnabled=false;groundContext.drawImage(image,0,0,480,270);
     dryPixels=groundContext.getImageData(0,0,480,270);wetPixels=groundContext.getImageData(0,0,480,270);
+    leafState=window.createChapterTwoLeafState(dryPixels);
+    foregroundPixels=foregroundContext.getImageData(0,0,480,270);
+    foregroundLeafState=window.createChapterTwoLeafState(foregroundPixels);
+    const patch=prunedCanopy.getContext('2d');patch.imageSmoothingEnabled=false;
+    patch.beginPath();
+    [[443,20],[463,18],[470,27],[472,49],[467,63],[451,65],[442,57],[439,44]].forEach(([x,y],i)=>i?patch.lineTo(x,y):patch.moveTo(x,y));
+    patch.closePath();patch.clip();
+    patch.drawImage(image,401,16,36,50,438,16,36,50);
   }
   function drawGround(){
+    if(cachedGroundMoisture!==moisture||cachedLeafVigor!==leafVigor){
     if(cachedGroundMoisture!==moisture){
     for(let y=94;y<224;y++)for(let x=0;x<480;x++){
       const k=(y*480+x)*4,r=dryPixels.data[k],g=dryPixels.data[k+1],b=dryPixels.data[k+2];
@@ -128,10 +145,18 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
       const target=[r*.61,g*.52,b*.45];
       for(let c=0;c<3;c++)wetPixels.data[k+c]=Math.round(dryPixels.data[k+c]+(target[c]-dryPixels.data[k+c])*alpha);
     }
-    groundContext.putImageData(wetPixels,0,0);
     cachedGroundMoisture=moisture;
     }
+    leafState.apply(wetPixels,leafVigor);
+    groundContext.putImageData(wetPixels,0,0);
+    if(cachedLeafVigor!==leafVigor){
+      foregroundLeafState.apply(foregroundPixels,leafVigor);
+      foregroundContext.putImageData(foregroundPixels,0,0);
+      cachedLeafVigor=leafVigor;
+    }
+    }
     ctx.imageSmoothingEnabled=false;ctx.drawImage(ground,cropX,0,cropWidth,270,0,0,cropWidth,270);
+    if(pruned)ctx.drawImage(prunedCanopy,cropX,0,cropWidth,70,0,0,cropWidth,70);
   }
   function drawParticles(items,progress,kind,airborneOnly=false,surfaceOnly=false){
     const count=Math.floor(progress*items.length),moving=phase===(kind==='fertilizer'?'fertilizing':'mulching');
@@ -193,12 +218,16 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
       if(phase==='fertilizing')fertilizerProgress=Math.min(1,elapsed/1340);else strawProgress=Math.min(1,elapsed/1340);
       if(elapsed>=1500)setPhase(phase==='fertilizing'?'care-complete':'recovery-wait');
     }else if(phase==='recovery-wait'){
-      elapsed+=frameDelta;if(elapsed>=3000)setPhase('pruning-ready');
+      elapsed+=frameDelta;
+      // Ease leaf RGB over the existing observation interval, not a new image cut.
+      leafVigor=smooth(elapsed/3000);
+      if(elapsed>=3000)setPhase('pruning-ready');
     }else if(phase==='irrigating'){
       moisture=Math.min(1,moisture+delta/2000);canvas.dataset.moisture=String(moisture);
       if(moisture===1)status.textContent='土壤已逐漸濕潤，可以關閉滴灌了。';
     }
     canvas.dataset.fertilizer=String(fertilizerProgress);canvas.dataset.straw=String(strawProgress);
+    canvas.dataset.leafVigor=String(leafVigor);
     draw(time);schedule();
   }
   action.addEventListener('click',()=>{
@@ -216,6 +245,6 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
       if(!['irrigation-ready','irrigating'].includes(phase))return;
       lastTime=undefined;setPhase(phase==='irrigating'?(moisture===1?'mulch-ready':'irrigation-ready'):'irrigating');draw();schedule();
     },resumeFertilizer(x,width){
-      entered=true;targets.hidden=false;lastTime=undefined;strawCoverage=.4;this.fit(x,width);setPhase('fertilizer-ready');draw();schedule();
+      pruned=true;entered=true;targets.hidden=false;lastTime=undefined;strawCoverage=.4;this.fit(x,width);setPhase('fertilizer-ready');draw();schedule();
     }};
 };

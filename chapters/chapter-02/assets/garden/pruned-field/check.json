@@ -1,0 +1,49 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "ready": {
+        "changed": 1301,
+        "outside": 0,
+        "branchBefore": 157,
+        "branchAfter": 0,
+        "pruning": "after",
+        "phase": "fertilizer-ready"
+      },
+      "complete": {
+        "changed": 1301,
+        "outside": 0,
+        "branchBefore": 157,
+        "branchAfter": 0,
+        "pruning": "after",
+        "phase": "care-complete"
+      },
+      "canopyStableDuringFertilizer": true,
+      "wetSoilAndStrawPreserved": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "ready": {
+        "changed": 0,
+        "outside": 0,
+        "branchBefore": 0,
+        "branchAfter": 0,
+        "pruning": "after",
+        "phase": "fertilizer-ready"
+      },
+      "complete": {
+        "changed": 0,
+        "outside": 0,
+        "branchBefore": 0,
+        "branchAfter": 0,
+        "pruning": "after",
+        "phase": "care-complete"
+      },
+      "canopyStableDuringFertilizer": true,
+      "wetSoilAndStrawPreserved": true
+    }
+  ],
+  "consoleErrors": []
+}
