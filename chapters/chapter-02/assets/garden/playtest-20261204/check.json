@@ -12,7 +12,7 @@
         "organic-fertilizer",
         "quiz"
       ],
-      "recoveryMs": 3027,
+      "recoveryMs": 3005,
       "wetPixels": {
         "soil": 8,
         "wetSoil": 8,
@@ -120,8 +120,8 @@
           "canvasH": 270
         }
       ],
-      "freshStrawPixels": 15165,
-      "agedStrawPixels": 9700,
+      "freshStrawPixels": 15166,
+      "agedStrawPixels": 9737,
       "wetSoilAndStrawPreserved": true,
       "noEarlyFertilizer": true,
       "noQuizBeforeFertilizer": true
@@ -138,7 +138,7 @@
         "organic-fertilizer",
         "quiz"
       ],
-      "recoveryMs": 3018,
+      "recoveryMs": 2977,
       "wetPixels": {
         "soil": 8,
         "wetSoil": 8,
@@ -247,7 +247,7 @@
         }
       ],
       "freshStrawPixels": 13859,
-      "agedStrawPixels": 8159,
+      "agedStrawPixels": 8193,
       "wetSoilAndStrawPreserved": true,
       "noEarlyFertilizer": true,
       "noQuizBeforeFertilizer": true
@@ -264,7 +264,7 @@
         "organic-fertilizer",
         "quiz"
       ],
-      "recoveryMs": 3034,
+      "recoveryMs": 3069,
       "wetPixels": {
         "soil": 8,
         "wetSoil": 8,
@@ -390,7 +390,7 @@
         "organic-fertilizer",
         "quiz"
       ],
-      "recoveryMs": 3063,
+      "recoveryMs": 3101,
       "wetPixels": {
         "soil": 8,
         "wetSoil": 8,
@@ -499,7 +499,7 @@
         }
       ],
       "freshStrawPixels": 13859,
-      "agedStrawPixels": 8171,
+      "agedStrawPixels": 8164,
       "wetSoilAndStrawPreserved": true,
       "noEarlyFertilizer": true,
       "noQuizBeforeFertilizer": true

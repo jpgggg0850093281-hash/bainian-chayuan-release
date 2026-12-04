@@ -1,10 +1,8 @@
 /* Water -> straw -> observed recovery -> pruning -> organic fertilizer. */
 window.createChapterTwoField=({canvas,status,line,onPhase})=>{
-  const ctx=canvas.getContext('2d'),stage=canvas.parentElement,image=new Image();
+  const ctx=canvas.getContext('2d'),stage=canvas.parentElement;
   const foreground=document.createElement('canvas');foreground.width=480;foreground.height=270;
   const foregroundContext=foreground.getContext('2d');
-  const ground=document.createElement('canvas');ground.width=480;ground.height=270;
-  const groundContext=ground.getContext('2d');
   // Reuse the approved foliage to cover the twig baked into the field plate.
   // Keep this separate from soil/leaf-color caches and only reveal it after pruning.
   const prunedCanopy=document.createElement('canvas');prunedCanopy.width=480;prunedCanopy.height=70;
@@ -102,25 +100,34 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     for(const outline of outlines){
       foregroundContext.save();foregroundContext.beginPath();
       outline.forEach(([x,y],i)=>i?foregroundContext.lineTo(x,y):foregroundContext.moveTo(x,y));
-      foregroundContext.closePath();foregroundContext.clip();foregroundContext.drawImage(image,0,0,480,270);foregroundContext.restore();
+      foregroundContext.closePath();foregroundContext.clip();foregroundContext.fillStyle='#fff';foregroundContext.fillRect(0,0,480,270);foregroundContext.restore();
     }
     // Straw covers the ground on both sides of the existing pipe; hardware stays visible.
     foregroundContext.save();foregroundContext.beginPath();foregroundContext.rect(0,182,480,6);
     for(const x of [53,147,241,335,429])foregroundContext.rect(x-5,172,10,16);
-    foregroundContext.clip();foregroundContext.drawImage(image,0,0,480,270);foregroundContext.restore();
+    foregroundContext.clip();foregroundContext.fillStyle='#fff';foregroundContext.fillRect(0,0,480,270);foregroundContext.restore();
   }
 
   function prepareGround(){
-    groundContext.imageSmoothingEnabled=false;groundContext.drawImage(image,0,0,480,270);
-    dryPixels=groundContext.getImageData(0,0,480,270);wetPixels=groundContext.getImageData(0,0,480,270);
+    dryPixels=window.createChapterTwoBasePixels(ctx);
+    wetPixels=ctx.createImageData(480,270);wetPixels.data.set(dryPixels.data);
     leafState=window.createChapterTwoLeafState(dryPixels);
     foregroundPixels=foregroundContext.getImageData(0,0,480,270);
+    for(let k=0;k<foregroundPixels.data.length;k+=4)if(foregroundPixels.data[k+3]){
+      for(let c=0;c<3;c++)foregroundPixels.data[k+c]=dryPixels.data[k+c];
+    }
     foregroundLeafState=window.createChapterTwoLeafState(foregroundPixels);
+    foregroundContext.putImageData(foregroundPixels,0,0);
     const patch=prunedCanopy.getContext('2d');patch.imageSmoothingEnabled=false;
     patch.beginPath();
     [[443,20],[463,18],[470,27],[472,49],[467,63],[451,65],[442,57],[439,44]].forEach(([x,y],i)=>i?patch.lineTo(x,y):patch.moveTo(x,y));
-    patch.closePath();patch.clip();
-    patch.drawImage(image,401,16,36,50,438,16,36,50);
+    patch.closePath();patch.fillStyle='#fff';patch.fill();
+    const pixels=patch.getImageData(0,0,480,70);
+    for(let y=18;y<66;y++)for(let x=438;x<474;x++){
+      const k=(y*480+x)*4,source=(y*480+x-37)*4;
+      if(pixels.data[k+3])for(let c=0;c<3;c++)pixels.data[k+c]=dryPixels.data[source+c];
+    }
+    patch.putImageData(pixels,0,0);
   }
   function drawGround(){
     if(cachedGroundMoisture!==moisture||cachedLeafVigor!==leafVigor){
@@ -257,9 +264,13 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   canvas.addEventListener('contextrestored',()=>{presentedKey='';if(entered){draw();schedule();}});
   addEventListener('pageshow',()=>{if(entered){draw();schedule();}});
   addEventListener('pagehide',()=>cancelAnimationFrame(raf));new ResizeObserver(placeTarget).observe(stage);
-  const ready=new Promise((resolve,reject)=>{image.onload=()=>{makeForeground();prepareGround();resolve();};image.onerror=()=>reject(Error('茶園圖片載入失敗'));});
-  image.src='assets/garden/game/mulch-idle-tan-twigs-v1.png?v=1';
+  const ready=Promise.resolve().then(()=>{makeForeground();prepareGround();});
   return {ready,enter(x,width){entered=true;targets.hidden=false;if(fertilizerOnly||review==='recovery'||review==='prune-before'){moisture=1;strawProgress=1;}if(fertilizerOnly)strawCoverage=.4;this.fit(x,width);setPhase(fertilizerOnly?'fertilizer-ready':review==='recovery'?'recovery-wait':review==='prune-before'?'pruning-ready':'irrigation-ready');draw();schedule();},
+    hasVisibleFrame(){
+      const points=[[0,0],[canvas.width-1,0],[Math.floor(canvas.width/2),Math.floor(canvas.height/2)],[0,canvas.height-1],[canvas.width-1,canvas.height-1]];
+      const visible=points.every(([x,y])=>ctx.getImageData(x,y,1,1).data[3]===255);
+      canvas.dataset.baseVisible=String(visible);return visible;
+    },
     leave(){entered=false;targets.hidden=true;cancelAnimationFrame(raf);raf=0;},
     fit(x,width){cropX=width===288?112:x;cropWidth=width;if(entered){canvas.dataset.treeCount=width===288?'3':'5';placeTarget();draw();}},
     toggleWater(){

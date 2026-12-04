@@ -1,0 +1,9 @@
+{
+  "source": "game/mulch-idle-tan-twigs-v1.png",
+  "output": "../../garden-base-pixels.js",
+  "size": [480, 270],
+  "colors": 128,
+  "dither": false,
+  "format": "lossless indexed RGBA in JavaScript",
+  "purpose": "Use the exact approved source pixels without an HTMLImageElement-to-canvas readback."
+}

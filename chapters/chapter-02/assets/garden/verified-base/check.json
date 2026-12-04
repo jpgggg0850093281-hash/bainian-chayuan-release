@@ -1,0 +1,169 @@
+{
+  "results": [
+    {
+      "legacyRef": "d76766873d5e6a791ad663f9ac29e104607413b8",
+      "reproduced": {
+        "before": {
+          "opaque": 0,
+          "total": 88704,
+          "green": 0,
+          "suppressed": 9,
+          "phase": "irrigation-ready",
+          "status": "點「啟動滴灌」開始供水。",
+          "ready": "true"
+        },
+        "withWater": {
+          "opaque": 8,
+          "total": 88704,
+          "green": 390,
+          "suppressed": 9,
+          "phase": "irrigating",
+          "status": "滴灌進行中…",
+          "ready": "true"
+        }
+      }
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "initial": {
+        "opaque": 129600,
+        "total": 129600,
+        "green": 13643,
+        "suppressed": 0,
+        "phase": "irrigation-ready",
+        "visible": "true",
+        "status": "點「啟動滴灌」開始供水。",
+        "ready": "true"
+      },
+      "wet": {
+        "opaque": 129600,
+        "total": 129600,
+        "green": 13808,
+        "suppressed": 1,
+        "phase": "irrigating",
+        "visible": "true",
+        "status": "土壤已逐漸濕潤，可以關閉滴灌了。",
+        "ready": "true"
+      },
+      "recovered": {
+        "opaque": 129600,
+        "total": 129600,
+        "green": 37200,
+        "suppressed": 1,
+        "phase": "pruning-ready",
+        "visible": "true",
+        "status": "稻草與濕土保留，準備前往修剪枯枝。",
+        "ready": "true"
+      },
+      "originalImageReadbackSuppressed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11200,
+        "suppressed": 1,
+        "phase": "irrigation-ready",
+        "visible": "true",
+        "status": "點「啟動滴灌」開始供水。",
+        "ready": "true"
+      },
+      "wet": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11304,
+        "suppressed": 1,
+        "phase": "irrigating",
+        "visible": "true",
+        "status": "土壤已逐漸濕潤，可以關閉滴灌了。",
+        "ready": "true"
+      },
+      "recovered": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "suppressed": 1,
+        "phase": "pruning-ready",
+        "visible": "true",
+        "status": "稻草與濕土保留，準備前往修剪枯枝。",
+        "ready": "true"
+      },
+      "originalImageReadbackSuppressed": true
+    },
+    {
+      "width": 390,
+      "height": 667,
+      "initial": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11200,
+        "suppressed": 0,
+        "phase": "irrigation-ready",
+        "visible": "true",
+        "status": "點「啟動滴灌」開始供水。",
+        "ready": "true"
+      },
+      "wet": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11286,
+        "suppressed": 1,
+        "phase": "irrigating",
+        "visible": "true",
+        "status": "土壤已逐漸濕潤，可以關閉滴灌了。",
+        "ready": "true"
+      },
+      "recovered": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "suppressed": 1,
+        "phase": "pruning-ready",
+        "visible": "true",
+        "status": "稻草與濕土保留，準備前往修剪枯枝。",
+        "ready": "true"
+      },
+      "originalImageReadbackSuppressed": true
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11200,
+        "suppressed": 0,
+        "phase": "irrigation-ready",
+        "visible": "true",
+        "status": "點「啟動滴灌」開始供水。",
+        "ready": "true"
+      },
+      "wet": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11290,
+        "suppressed": 1,
+        "phase": "irrigating",
+        "visible": "true",
+        "status": "土壤已逐漸濕潤，可以關閉滴灌了。",
+        "ready": "true"
+      },
+      "recovered": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "suppressed": 1,
+        "phase": "pruning-ready",
+        "visible": "true",
+        "status": "稻草與濕土保留，準備前往修剪枯枝。",
+        "ready": "true"
+      },
+      "originalImageReadbackSuppressed": true
+    }
+  ],
+  "emptySceneBlocked": true,
+  "consoleErrors": []
+}
