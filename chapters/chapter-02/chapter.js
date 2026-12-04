@@ -122,6 +122,15 @@ async function createScene() {
     chapterPanel.hidden = !visible;
     quest.setAttribute("aria-expanded", String(visible));
     guide.hidden = visible || task === "done";
+    if(!guide.hidden)fitTaskGuide();
+  }
+
+  function fitTaskGuide(){
+    guide.style.removeProperty('--task-mobile-font');
+    if(guide.hidden||!matchMedia('(max-width:680px)').matches)return;
+    const copy=guide.querySelector('.task-reminder-copy');if(!copy)return;
+    let size=13;guide.style.setProperty('--task-mobile-font',size+'px');
+    while(copy.scrollWidth>copy.clientWidth+1&&size>8){size-=.25;guide.style.setProperty('--task-mobile-font',size+'px');}
   }
 
   function panel(speaker, line, actions = [], focus = true) {
@@ -156,6 +165,7 @@ async function createScene() {
     const copy=document.createElement('span');copy.className='task-reminder-copy';copy.textContent='目前任務：'+tasks[task][1];
     guide.replaceChildren(alert,copy);
     guide.hidden = !chapterPanel.hidden || task === "done";
+    fitTaskGuide();
     for (let i = 0; i < places.length; i += 1) {
       markerButtons[i].hidden = places[i].id !== tasks[task][0];
       if (places[i].id === tasks[task][0]) markerButtons[i].setAttribute("aria-current", "step");
@@ -447,7 +457,7 @@ async function createScene() {
     if(token!==gardenChangeToken||!repairDemo.open)return;openGarden();
   }
   function openGarden(){
-    repairFrame.src='garden.html?v=pruned-field-1';
+    repairFrame.src='garden.html?v=mobile-canvas-layout-1';
     repairFrame.title='茶園灌溉';
     repairDemo.setAttribute('aria-label','茶園灌溉');
     document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離茶園');
@@ -469,7 +479,7 @@ async function createScene() {
     if(task==='repair'){
       repairFrame.title='修水管';repairDemo.setAttribute('aria-label','水閥修理');
       document.querySelector('#close-repair-demo').setAttribute('aria-label','暫離修理');
-      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=garden-handoff-1'+(new URLSearchParams(location.search).get('preview')==='repair-handoff'?'&review=complete':'');
+      if(!repairFrame.getAttribute('src'))repairFrame.src='valve-front-prototype/repair.html?v=wheel-hints-1'+(new URLSearchParams(location.search).get('preview')==='repair-handoff'?'&review=complete':'');
       if(!repairDemo.open)repairDemo.showModal();return;
     }
     if (valve.open) return;
@@ -918,6 +928,7 @@ async function createScene() {
     }
     render();
     fitQuizOptions();
+    fitTaskGuide();
   }
 
   function frame(time) {
@@ -1022,6 +1033,7 @@ async function createScene() {
     if (x >= .09 && x <= .89 && y >= .727 && y <= .805) walkVillage({ x, y });
   });
   addEventListener("resize", resize);
+  document.fonts?.ready.then(fitTaskGuide);
   canvas.addEventListener("keydown", event => {
     if (!["ArrowLeft", "ArrowRight"].includes(event.key) || busy || closeupOpen()) return;
     event.preventDefault();

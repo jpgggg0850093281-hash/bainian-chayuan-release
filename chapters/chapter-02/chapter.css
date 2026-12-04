@@ -51,7 +51,9 @@
 #valve-workbench header button, #field-view header button { min-width: 44px; min-height: 44px; }
 
 @media (max-width: 680px) {
-  #garden-guide { top: 8.25rem; max-width: calc(100% - 1.3rem); }
+  #garden-guide { top: 8.25rem; max-width: calc(100% - 1.3rem); gap:4px; padding:4px 6px; font-size:var(--task-mobile-font,13px); }
+  #garden-guide .task-reminder-copy { white-space:nowrap; line-height:1.2; }
+  #garden-guide .task-alert { font-size:1.2em; }
   #scene-targets .scene-target[data-kind="place"] { padding-inline: .45rem; }
 }
 

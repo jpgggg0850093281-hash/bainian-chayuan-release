@@ -16,6 +16,7 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
   const review=new URLSearchParams(location.search).get('review'),fertilizerOnly=review==='fertilizer';
   let fertilizerProgress=0,strawProgress=0,strawCoverage=1,moisture=0,dryPixels,wetPixels,cachedGroundMoisture=-1;
   let leafVigor=0,cachedLeafVigor=-1,leafState,foregroundLeafState,foregroundPixels;
+  let presentedGround,presentedKey='';
   let seed=891;
   const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -148,14 +149,31 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     cachedGroundMoisture=moisture;
     }
     leafState.apply(wetPixels,leafVigor);
-    groundContext.putImageData(wetPixels,0,0);
+    // Retain the complete base in CPU pixels. Painting it directly avoids a
+    // missing canvas-to-canvas backing surface leaving only water visible.
+    presentedKey='';
     if(cachedLeafVigor!==leafVigor){
       foregroundLeafState.apply(foregroundPixels,leafVigor);
       foregroundContext.putImageData(foregroundPixels,0,0);
       cachedLeafVigor=leafVigor;
     }
     }
-    ctx.imageSmoothingEnabled=false;ctx.drawImage(ground,cropX,0,cropWidth,270,0,0,cropWidth,270);
+    const key=[canvas.width,canvas.height,cropX,cropWidth].join(':');
+    if(presentedKey!==key){
+      if(canvas.width===480&&canvas.height===270&&cropX===0&&cropWidth===480)presentedGround=wetPixels;
+      else{
+        presentedGround=ctx.createImageData(canvas.width,canvas.height);
+        const source=new Uint32Array(wetPixels.data.buffer,wetPixels.data.byteOffset,wetPixels.data.length/4);
+        const output=new Uint32Array(presentedGround.data.buffer,presentedGround.data.byteOffset,presentedGround.data.length/4);
+        const step=cropWidth/canvas.width;
+        for(let y=0;y<canvas.height;y++){
+          const row=Math.min(269,Math.floor((y+.5)*step))*480;
+          for(let x=0;x<canvas.width;x++)output[y*canvas.width+x]=source[row+cropX+Math.floor((x+.5)*step)];
+        }
+      }
+      presentedKey=key;
+    }
+    ctx.imageSmoothingEnabled=false;ctx.putImageData(presentedGround,0,0);
     if(pruned)ctx.drawImage(prunedCanopy,cropX,0,cropWidth,70,0,0,cropWidth,70);
   }
   function drawParticles(items,progress,kind,airborneOnly=false,surfaceOnly=false){
@@ -234,7 +252,10 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     if(!readyToClick())return;elapsed=0;lastTime=undefined;
     setPhase(phase==='fertilizer-ready'?'fertilizing':'mulching');schedule();
   });
-  document.addEventListener('visibilitychange',()=>{lastTime=undefined;if(document.hidden){cancelAnimationFrame(raf);raf=0;}else schedule();});
+  document.addEventListener('visibilitychange',()=>{lastTime=undefined;if(document.hidden){cancelAnimationFrame(raf);raf=0;}else{draw();schedule();}});
+  foreground.addEventListener('contextrestored',()=>{if(foregroundPixels){foregroundContext.putImageData(foregroundPixels,0,0);draw();}});
+  canvas.addEventListener('contextrestored',()=>{presentedKey='';if(entered){draw();schedule();}});
+  addEventListener('pageshow',()=>{if(entered){draw();schedule();}});
   addEventListener('pagehide',()=>cancelAnimationFrame(raf));new ResizeObserver(placeTarget).observe(stage);
   const ready=new Promise((resolve,reject)=>{image.onload=()=>{makeForeground();prepareGround();resolve();};image.onerror=()=>reject(Error('茶園圖片載入失敗'));});
   image.src='assets/garden/game/mulch-idle-tan-twigs-v1.png?v=1';
