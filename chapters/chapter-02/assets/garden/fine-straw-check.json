@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "height": 900,
+      "material": {
+        "canopyDifferences": 0,
+        "hardwareDifferences": 0,
+        "woodDifferences": 0,
+        "changed": 33360
+      },
+      "cuts": 3,
+      "returnToFertilizer": true
+    },
+    {
+      "width": 390,
+      "height": 667,
+      "material": {
+        "canopyDifferences": 0,
+        "hardwareDifferences": 0,
+        "woodDifferences": 0,
+        "changed": 33360
+      },
+      "cuts": 3,
+      "returnToFertilizer": true
+    }
+  ],
+  "consoleErrors": []
+}
