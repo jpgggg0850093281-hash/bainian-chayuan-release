@@ -1,0 +1,11 @@
+{
+  "width": 480,
+  "height": 270,
+  "colors": 128,
+  "pixels": 129600,
+  "opaque": 129600,
+  "sourcePngSha256": "c2db99bc78486696447522ab07651856488fc487adc1e45ed424b4b740e16be9",
+  "rgbaSha256": "9bb987505f3e5d2ec87cd63852623c95f45d7a0ed323b7703d601b96141cb57e",
+  "pipelinePixelsExact": true,
+  "roundTripPixelsExact": true
+}

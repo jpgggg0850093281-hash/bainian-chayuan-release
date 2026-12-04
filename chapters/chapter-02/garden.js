@@ -7,7 +7,7 @@
   const fertilizerStart=document.querySelector('#fertilizer-start'),recoveryTime=document.querySelector('#recovery-time');
   const status=document.querySelector('#garden-status'),line=document.querySelector('#garden-line');
   const phoneView=matchMedia('(max-width:600px) and (orientation:portrait)');
-  let loaded=false,mode='field',pruneLoaded=false;
+  let loaded=false,mode='field',pruneLoaded=false,fieldFailed=false;
   const prune=window.createChapterTwoPruneBefore({canvas,status,line,onComplete(){fertilizerStart.hidden=false;}});
   const field=window.createChapterTwoField({canvas,status,line,onPhase(phase){
     document.body.dataset.recovering=String(phase==='recovery-wait');
@@ -43,14 +43,15 @@
     if(parent!==window)parent.postMessage({type:'chapter02-garden-complete'},location.origin);
     else location.href='./?preview=quiz';
   });
-  prune.ready.then(()=>{pruneLoaded=true;pruneStart.disabled=false;}).catch(()=>{
+  prune.ready.then(()=>{pruneLoaded=true;pruneStart.disabled=fieldFailed||canvas.dataset.phase!=='pruning-ready';}).catch(()=>{
     pruneStart.textContent='修剪圖片載入失敗，請重新整理';pruneStart.disabled=true;
   });
   phoneView.addEventListener('change',fit);
   field.ready.then(async()=>{loaded=true;fit();field.enter(phoneView.matches?112:0,phoneView.matches?288:480);
+    if(!field.hasVisibleFrame())throw Error('Garden frame is empty');
     if(new URLSearchParams(location.search).get('review')==='prune-before'){
       await prune.ready;pruneLoaded=true;enterPruning();
     }
     document.body.dataset.ready='true';if(parent!==window)parent.postMessage({type:'chapter02-garden-ready'},location.origin);})
-    .catch(()=>{status.textContent='茶園圖片載入失敗，請重新整理。';if(parent!==window)parent.postMessage({type:'chapter02-garden-ready'},location.origin);});
+    .catch(()=>{loaded=false;fieldFailed=true;field.leave();for(const b of [toggle,pruneStart,fertilizerStart,complete]){b.hidden=true;b.disabled=true;}line.textContent='茶園畫面還沒載入完成。';status.textContent='茶園畫面未能載入，請重新整理。';if(parent!==window)parent.postMessage({type:'chapter02-garden-ready'},location.origin);});
 })();

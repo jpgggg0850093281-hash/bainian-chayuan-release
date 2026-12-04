@@ -1,0 +1,172 @@
+{
+  "actualIPhone": false,
+  "results": [
+    {
+      "engine": "Playwright WebKit",
+      "kind": "public",
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "opaque": 0,
+        "total": 88704,
+        "green": 0,
+        "phase": "irrigation-ready",
+        "frame": [
+          -27.296875,
+          121.09375,
+          444.59375,
+          633.828125
+        ],
+        "status": "點「啟動滴灌」開始供水。"
+      },
+      "errors": []
+    },
+    {
+      "engine": "Playwright WebKit",
+      "kind": "local",
+      "width": 390,
+      "height": 844,
+      "initial": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11200,
+        "visible": "true",
+        "phase": "irrigation-ready",
+        "frame": [
+          -27.296875,
+          121.09375,
+          444.59375,
+          633.828125
+        ],
+        "status": "點「啟動滴灌」開始供水。"
+      },
+      "recovered": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "visible": "true",
+        "phase": "pruning-ready",
+        "frame": [
+          -27.296875,
+          121.09375,
+          444.59375,
+          633.828125
+        ],
+        "status": "稻草與濕土保留，準備前往修剪枯枝。"
+      },
+      "complete": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "visible": "true",
+        "phase": "care-complete",
+        "frame": [
+          -27.296875,
+          121.09375,
+          444.59375,
+          633.828125
+        ],
+        "status": "補水、鋪草、觀察恢復、修剪與施肥已完成。"
+      },
+      "errors": []
+    },
+    {
+      "engine": "Playwright WebKit",
+      "kind": "local",
+      "width": 375,
+      "height": 667,
+      "initial": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11200,
+        "visible": "true",
+        "phase": "irrigation-ready",
+        "frame": [
+          -26.234375,
+          132.359375,
+          427.484375,
+          450.296875
+        ],
+        "status": "點「啟動滴灌」開始供水。"
+      },
+      "recovered": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "visible": "true",
+        "phase": "pruning-ready",
+        "frame": [
+          -26.234375,
+          132.359375,
+          427.484375,
+          450.296875
+        ],
+        "status": "稻草與濕土保留，準備前往修剪枯枝。"
+      },
+      "complete": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "visible": "true",
+        "phase": "care-complete",
+        "frame": [
+          -26.234375,
+          132.359375,
+          427.484375,
+          450.296875
+        ],
+        "status": "補水、鋪草、觀察恢復、修剪與施肥已完成。"
+      },
+      "errors": []
+    },
+    {
+      "engine": "Playwright WebKit",
+      "kind": "local",
+      "width": 320,
+      "height": 568,
+      "initial": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11200,
+        "visible": "true",
+        "phase": "irrigation-ready",
+        "frame": [
+          -22.390625,
+          139.28125,
+          364.796875,
+          337.4375
+        ],
+        "status": "點「啟動滴灌」開始供水。"
+      },
+      "recovered": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "visible": "true",
+        "phase": "pruning-ready",
+        "frame": [
+          -22.390625,
+          139.28125,
+          364.796875,
+          337.4375
+        ],
+        "status": "稻草與濕土保留，準備前往修剪枯枝。"
+      },
+      "complete": {
+        "opaque": 88704,
+        "total": 88704,
+        "green": 33184,
+        "visible": "true",
+        "phase": "care-complete",
+        "frame": [
+          -22.390625,
+          139.28125,
+          364.796875,
+          337.4375
+        ],
+        "status": "補水、鋪草、觀察恢復、修剪與施肥已完成。"
+      },
+      "errors": []
+    }
+  ]
+}
