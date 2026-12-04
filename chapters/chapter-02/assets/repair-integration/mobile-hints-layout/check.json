@@ -1,0 +1,301 @@
+{
+  "guide": [
+    {
+      "width": 320,
+      "height": 568,
+      "samples": [
+        {
+          "text": "目前任務：去石路找阿仁伯，了解水管漏水的情況。",
+          "height": 26.1875,
+          "font": 11,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：到水管旁，關閘並修好漏水的接合處。",
+          "height": 26.796875,
+          "font": 11.5,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：水管修好了，前往茶園照顧土壤與茶樹。",
+          "height": 26.1875,
+          "font": 11,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：茶園照顧完成，回阿仁伯身邊複習照顧茶樹的方法。",
+          "height": 22.796875,
+          "font": 9,
+          "singleLine": true,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "samples": [
+        {
+          "text": "目前任務：去石路找阿仁伯，了解水管漏水的情況。",
+          "height": 27.59375,
+          "font": 13,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：到水管旁，關閘並修好漏水的接合處。",
+          "height": 27.59375,
+          "font": 13,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：水管修好了，前往茶園照顧土壤與茶樹。",
+          "height": 27.59375,
+          "font": 13,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：茶園照顧完成，回阿仁伯身邊複習照顧茶樹的方法。",
+          "height": 25.890625,
+          "font": 10.75,
+          "singleLine": true,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "samples": [
+        {
+          "text": "目前任務：去石路找阿仁伯，了解水管漏水的情況。",
+          "height": 27.59375,
+          "font": 13,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：到水管旁，關閘並修好漏水的接合處。",
+          "height": 27.59375,
+          "font": 13,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：水管修好了，前往茶園照顧土壤與茶樹。",
+          "height": 27.59375,
+          "font": 13,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：茶園照顧完成，回阿仁伯身邊複習照顧茶樹的方法。",
+          "height": 25.5,
+          "font": 11.25,
+          "singleLine": true,
+          "fits": true
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "samples": [
+        {
+          "text": "目前任務：去石路找阿仁伯，了解水管漏水的情況。",
+          "height": 39.375,
+          "font": 16,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：到水管旁，關閘並修好漏水的接合處。",
+          "height": 39.375,
+          "font": 16,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：水管修好了，前往茶園照顧土壤與茶樹。",
+          "height": 39.375,
+          "font": 16,
+          "singleLine": true,
+          "fits": true
+        },
+        {
+          "text": "目前任務：茶園照顧完成，回阿仁伯身邊複習照顧茶樹的方法。",
+          "height": 39.375,
+          "font": 16,
+          "singleLine": true,
+          "fits": true
+        }
+      ]
+    }
+  ],
+  "repair": [
+    {
+      "selector": "#close-valve",
+      "pseudo": "::before",
+      "samples": 76,
+      "geometryStable": true
+    },
+    {
+      "selector": "#close-valve",
+      "pseudo": "::after",
+      "samples": 76,
+      "geometryStable": true
+    },
+    {
+      "step": "查看側面法蘭",
+      "buttons": [
+        {
+          "text": "查看側面法蘭",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        },
+        {
+          "text": "返回全景",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        }
+      ]
+    },
+    {
+      "step": "插入撬棒並下壓",
+      "buttons": [
+        {
+          "text": "插入撬棒並下壓",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        },
+        {
+          "text": "返回全景",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        }
+      ]
+    },
+    {
+      "step": "取出舊墊片",
+      "buttons": [
+        {
+          "text": "取出舊墊片",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        },
+        {
+          "text": "返回全景",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        }
+      ]
+    },
+    {
+      "step": "放入新墊片",
+      "buttons": [
+        {
+          "text": "放入新墊片",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        },
+        {
+          "text": "返回全景",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        }
+      ]
+    },
+    {
+      "step": "抽走撬棒，合回法蘭",
+      "buttons": [
+        {
+          "text": "抽走撬棒，合回法蘭",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        },
+        {
+          "text": "返回全景",
+          "pulse": "repair-action-pulse",
+          "inside": true
+        }
+      ]
+    }
+  ],
+  "garden": [
+    {
+      "width": 390,
+      "height": 844,
+      "gap": 8,
+      "music": [
+        12,
+        12,
+        92,
+        44
+      ],
+      "dialog": [
+        12,
+        64,
+        366,
+        78.96875
+      ],
+      "stress": {
+        "suppressed": 15,
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11282
+      }
+    },
+    {
+      "width": 390,
+      "height": 667,
+      "gap": 8,
+      "music": [
+        12,
+        12,
+        92,
+        44
+      ],
+      "dialog": [
+        12,
+        64,
+        366,
+        78.96875
+      ],
+      "stress": {
+        "suppressed": 15,
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11293
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "gap": 8,
+      "music": [
+        12,
+        12,
+        92,
+        44
+      ],
+      "dialog": [
+        12,
+        64,
+        296,
+        78.96875
+      ],
+      "stress": {
+        "suppressed": 16,
+        "opaque": 88704,
+        "total": 88704,
+        "green": 11280
+      }
+    }
+  ],
+  "consoleErrors": []
+}

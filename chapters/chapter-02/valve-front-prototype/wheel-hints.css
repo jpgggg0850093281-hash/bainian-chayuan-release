@@ -1,0 +1,11 @@
+/* Follow the existing wheel silhouette; hints never change its hit area or motion. */
+#close-valve:not(:disabled):not([hidden])::before,
+#close-valve:not(:disabled):not([hidden])::after{content:"";position:absolute;pointer-events:none;animation:wheel-hint-pulse 1.2s ease-in-out infinite}
+#close-valve:not(:disabled):not([hidden])::before{inset:0 0 17% 3%;border:3px solid #f4ff38;border-radius:50%;background:#efff450d;box-shadow:0 0 8px #efff45,inset 0 0 7px #efff4580}
+#close-valve:not(:disabled):not([hidden])::after{left:50%;top:82%;width:12%;height:16%;transform:translateX(-50%);background:#f4ff38;clip-path:polygon(50% 0,100% 45%,69% 45%,69% 100%,31% 100%,31% 45%,0 45%);filter:drop-shadow(0 0 5px #efff45)}
+@keyframes wheel-hint-pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#close-valve:not(:disabled):not([hidden])::before,#close-valve:not(:disabled):not([hidden])::after{animation:none;opacity:1}}
+/* Every enabled footer action in the gasket sequence remains easy to find. */
+#flange-popup footer button:not(:disabled):not([hidden]){border-color:#efff45;color:#f7ff88;animation:repair-action-pulse 1.2s ease-in-out infinite}
+@keyframes repair-action-pulse{0%,100%{box-shadow:0 0 2px #efff4540,inset 0 0 0 1px #efff4530}50%{box-shadow:0 0 12px #efff45cc,inset 0 0 0 1px #f7ff85}}
+@media(prefers-reduced-motion:reduce){#flange-popup footer button:not(:disabled):not([hidden]){animation:none;box-shadow:0 0 6px #efff4580}}

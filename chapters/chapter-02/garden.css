@@ -32,11 +32,17 @@ footer button:not([hidden]):not(:disabled){border-color:#efff45;animation:garden
 /* Keep stage rows fixed across phases while removing unused dialogue space. */
 @media(max-width:600px) and (orientation:portrait){
  main{grid-template-rows:160px minmax(0,1fr) 128px}
- .garden-dialog{height:auto;max-height:104px;align-self:start}
- #garden-scene{transform:scale(1.14)}
+ .garden-dialog{height:auto;max-height:96px;align-self:start;margin-top:64px;padding:8px 12px}
+ .garden-dialog h1{font-size:16px;line-height:1.2;margin-bottom:4px}
+ .garden-dialog p{font-size:14px;line-height:1.35}
+ .garden-dialog #recovery-time{font-size:12px;line-height:1.2;margin:1px 0 4px;padding-bottom:4px}
+ .garden-stage{min-width:0}
+ #garden-scene{width:114%;height:114%;transform:none}
 }
 @media(max-width:600px) and (orientation:portrait) and (max-height:740px){
- main{grid-template-rows:144px minmax(0,1fr) 128px}
- .garden-dialog{max-height:96px;padding:8px 12px}
+ main{grid-template-rows:160px minmax(0,1fr) 112px}
+ .garden-dialog{margin-top:64px}
+ footer{height:112px;padding:8px 12px}
+ footer p{font-size:13px;max-height:36px}
 }
 @media(max-height:480px){.garden-dialog{top:56px;left:8px;padding:8px 12px;max-width:360px}h1{font-size:16px}p{font-size:15px}footer{padding:6px 50px;min-height:56px}button{font-size:17px;min-height:44px}footer p{font-size:14px}}
