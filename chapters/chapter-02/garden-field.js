@@ -36,24 +36,7 @@ window.createChapterTwoField=({canvas,status,line,onPhase})=>{
     }).sort((a,b)=>a.order-b.order);
   }
   const fertilizer=particles(8500,'fertilizer');
-  function approvedStraw(){
-    // Reuse the original approved straw, including its seed, palette and stalks.
-    const roots=[.118,.327,.533,.740,.920].map(x=>[x*480,154]);
-    let strawSeed=733;
-    const strawRandom=()=>{strawSeed=(strawSeed*1664525+1013904223)>>>0;return strawSeed/4294967296;};
-    return roots.map(([cx,cy],tree)=>Array.from({length:1600},()=>{
-      const left=tree?(roots[tree-1][0]+cx)/2:0;
-      const right=tree<roots.length-1?(roots[tree+1][0]+cx)/2:480;
-      const x=left-3+strawRandom()*(right-left+6);
-      const top=126+Math.sin(x*.18)*3,bottom=210+Math.sin(x*.27)*4;
-      const y=top+strawRandom()*(bottom-top);
-      const tilt=strawRandom()*Math.PI*2,length=5+strawRandom()*6;
-      return {x,y,order:(Math.atan2((y-cy)/.65,x-cx)+Math.PI*2)%(Math.PI*2),
-        dx:Math.round(Math.cos(tilt)*length),dy:Math.round(Math.sin(tilt)*length*.62),
-        color:['#e6c377','#f1d993','#bd914c','#d9b361','#f4d78a'][Math.floor(strawRandom()*5)]};
-    }).sort((a,b)=>a.order-b.order)).flat().filter(p=>inFertilizerBed(p.x,p.y));
-  }
-  const straw=approvedStraw();
+  const straw=window.createChapterTwoStrawParticles();
   const readyToClick=()=>phase==='fertilizer-ready'||(phase==='mulch-ready'&&!fertilizerOnly);
   function setPhase(next){
     if(next==='recovery-wait'){elapsed=0;lastTime=undefined;}

@@ -2,6 +2,7 @@
 window.createChapterTwoPruneBefore=({canvas,status,line,onComplete})=>{
   const ctx=canvas.getContext('2d'),stage=canvas.parentElement,pixelShears=window.createChapterTwoPixelShears();
   const images=['prune-clean-background.png','prune-shoot-a.png','prune-shoot-b.png','prune-shoot-c.png'].map(name=>{const i=new Image();i.src='assets/garden/game/'+name+'?v=1';return i;});
+  const soilSource=new Image();soilSource.src='assets/garden/game/mulch-idle-tan-twigs-v1.png?v=1';let strawPlate;
   const targets=document.createElement('div');targets.className='prune-targets';targets.hidden=true;
   const button=document.createElement('button');button.type='button';button.id='prune-target';button.className='prune-target';targets.append(button);stage.append(targets);
   const steps=[
@@ -63,10 +64,7 @@ window.createChapterTwoPruneBefore=({canvas,status,line,onComplete})=>{
   }
   function draw(time){
     if(!entered||!loaded)return;
-    ctx.clearRect(0,0,width,canvas.height);ctx.save();ctx.imageSmoothingEnabled=false;ctx.scale(sceneScale,sceneScale);ctx.translate(-cropX,0);ctx.drawImage(images[0],0,0);
-    // Match mobile tree spacing and pipe height to the field camera. Extend only
-    // the existing bottom straw texture into the small newly visible foreground.
-    if(sceneScale<1)for(let y=270;y<290;y+=5)ctx.drawImage(images[0],0,265,480,5,0,y,480,5);
+    ctx.clearRect(0,0,width,canvas.height);ctx.save();ctx.imageSmoothingEnabled=false;ctx.scale(sceneScale,sceneScale);ctx.translate(-cropX,0);ctx.drawImage(strawPlate,0,0);
     for(let i=0;i<steps.length;i++)shoot(i);
     if(phase==='prune-cutting')tool();else Object.assign(canvas.dataset,{shearsOpacity:'0',shearsOpening:'0',shootDetached:'false'});
     hint(time);ctx.restore();
@@ -83,6 +81,6 @@ window.createChapterTwoPruneBefore=({canvas,status,line,onComplete})=>{
   button.addEventListener('click',()=>{if(phase!=='prune-before')return;elapsed=0;lastTime=undefined;setPhase('prune-cutting');draw(performance.now());schedule();});
   document.addEventListener('visibilitychange',()=>{lastTime=undefined;if(document.hidden){cancelAnimationFrame(raf);raf=0;}else schedule();});
   addEventListener('pagehide',()=>{entered=false;cancelAnimationFrame(raf);});new ResizeObserver(placeTarget).observe(stage);
-  const ready=Promise.all([...images.map(i=>i.decode()),pixelShears.ready]).then(()=>{loaded=true;});
+  const ready=Promise.all([...images.map(i=>i.decode()),soilSource.decode(),pixelShears.ready]).then(()=>{strawPlate=window.createChapterTwoPruneStrawPlate(images[0],soilSource);loaded=true;});
   return {ready,fit,leave(){entered=false;targets.hidden=true;cancelAnimationFrame(raf);raf=0;},enter(phone){entered=true;targets.hidden=false;fit(phone);setPhase('prune-before');draw(performance.now());schedule();}};
 };
