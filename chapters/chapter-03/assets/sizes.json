@@ -1,0 +1,6 @@
+{
+  "courtyard.png": {"size": [480, 270], "colors": 128, "dither": false, "source": "assets/game/scene-sluice.png", "mode": "unchanged-approved-copy"},
+  "qinghe.png": {"size": [32, 48], "anchor": [16, 47], "source": "assets/characters/player/base.png", "mode": "unchanged-approved-copy"},
+  "uncle-ren.png": {"size": [32, 48], "anchor": [16, 47], "source": "chapters/chapter-02/assets/uncle-ren/base.png", "mode": "unchanged-approved-copy"},
+  "craft-heir.png": {"size": [444, 444], "source": "assets/badges/ch03-craft-heir/front.png", "mode": "unchanged-existing-badge", "limitation": "Preserve approved original resolution; display only, no newly generated art."}
+}

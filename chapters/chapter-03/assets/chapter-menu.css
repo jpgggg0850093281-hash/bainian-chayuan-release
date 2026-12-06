@@ -1,0 +1,18 @@
+@font-face{font-family:"Cubic 11";src:url("../Cubic_11.woff2") format("woff2");font-display:swap}
+.chapter-menu-button{position:fixed;z-index:30;left:12px;top:var(--chapter-menu-top,64px);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:96px;padding:6px 10px;border:1px solid #cfac8a;background:#0a291a;color:#fff0c9;border-radius:0;font:16px/1.2 "Cubic 11",monospace;white-space:nowrap;cursor:pointer}
+.chapter-menu-button[hidden]{display:none!important}
+.chapter-menu-button:hover{background:#183b28}
+.chapter-menu-button:focus-visible{outline:2px solid #fff1a9;outline-offset:3px}
+.chapter-menu{width:min(92vw,420px);max-height:min(86svh,640px);padding:0;border:1px solid #e7c763;border-radius:0;background:#0a291a;color:#fff0c9;font:16px/1.4 "Cubic 11",monospace;box-shadow:0 0 0 4px #0a291a,0 0 0 5px #8a6a3c}
+.chapter-menu::backdrop{background:rgba(2,10,6,.72)}
+.chapter-menu>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #cfac8a55}
+.chapter-menu h2{margin:0;font:inherit;font-size:20px;color:#ffe3a7;letter-spacing:.08em}
+.chapter-menu .chapter-menu-close{min-width:44px;min-height:44px;border:1px solid #cfac8a;background:transparent;color:#fff0c9;font:22px/1 "Cubic 11",monospace;border-radius:0;cursor:pointer}
+.chapter-menu ol{list-style:none;margin:0;padding:10px 14px 14px;display:grid;gap:8px;overflow:auto;max-height:calc(min(86svh,640px) - 74px)}
+.chapter-menu a{display:grid;grid-template-columns:4.2em 1fr auto;align-items:center;gap:8px;min-height:48px;padding:8px 10px;border:1px solid #cfac8a88;background:#0e3321;color:#fff0c9;text-decoration:none}
+.chapter-menu a:hover,.chapter-menu a:focus-visible{background:#183b28;border-color:#e7c763;outline:none}
+.chapter-menu a[aria-current="page"]{border-color:#e7c763;background:#1d4630}
+.chapter-menu .chapter-menu-no{color:#e7c763;font-size:14px}
+.chapter-menu .chapter-menu-state{font-size:13px;color:#9fc7a6;white-space:nowrap}
+.chapter-menu .chapter-menu-state.done{color:#ffe3a7}
+@media(max-width:560px){.chapter-menu-button{font-size:14px;min-width:92px}}

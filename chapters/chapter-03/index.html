@@ -3,18 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>第3章 留得住的手藝｜百年茶緣</title>
-  <link rel="stylesheet" href="chapter.css">
-  <script src="chapter.js" defer></script>
+  <meta name="theme-color" content="#0a291a">
+  <meta name="description" content="百年茶緣第三章：和青禾、阿仁伯一起，為茶園的人力與技藝傳承做一份計畫。">
+  <title>第三章・留得住的手藝｜百年茶緣</title>
+  <link rel="stylesheet" href="chapter.css?v=craft-story-1">
+  <script src="story.js?v=craft-story-1" defer></script>
+  <script src="chapter.js?v=craft-story-1" defer></script>
   <script src="../../assets/audio/background-music.js?v=game-bgm-2" defer></script>
-  <script src="../../assets/menu/chapter-menu.js?v=chapter-menu-1" defer></script>
+  <script src="assets/chapter-menu.js?v=craft-story-1" defer></script>
 </head>
 <body>
-  <main>
-    <h1>第3章 留得住的手藝</h1>
-    <p>製作中</p>
-    <button type="button" id="complete-chapter">完成本章(測試用)</button>
-    <p id="chapter-status" role="status"></p>
+  <main id="game" aria-label="第三章・留得住的手藝">
+    <div id="world"><canvas id="scene" width="480" height="270" role="img" aria-label="茶鄉石板廣場，青禾與阿仁伯站在同一條石路上。"></canvas></div>
+    <header class="scene-heading"><p>魚池茶鄉</p><h1>百年茶緣</h1><p>第三章・留得住的手藝</p></header>
+    <p id="loading" role="status">正在走進茶鄉……</p>
+    <div class="scene-targets" id="scene-targets" aria-label="茶寮調查資料" hidden></div>
+    <section class="chapter-panel" id="chapter-panel" aria-labelledby="chapter-speaker" hidden>
+      <header class="panel-heading"><h2 id="chapter-speaker" tabindex="-1"></h2><button id="close-panel" type="button" aria-label="暫時收起對話">×</button></header>
+      <p id="chapter-progress" class="eyebrow"></p>
+      <div id="chapter-content" aria-live="polite"></div>
+      <div id="chapter-actions" class="chapter-actions"></div>
+    </section>
+    <p id="quest-hint" class="quest-hint" hidden></p>
+    <nav class="scene-controls" aria-label="遊戲工具列">
+      <div class="weather" aria-label="場景光影"><button type="button" data-weather="morning" aria-pressed="true">清晨</button><button type="button" data-weather="rain" aria-pressed="false">微雨</button><button type="button" data-weather="dusk" aria-pressed="false">暮色</button></div>
+      <div class="utilities"><button type="button" id="story-book">故事</button><button type="button" id="current-quest" aria-controls="chapter-panel">目前任務</button><button type="button" id="coin-book">紀念幣 <span id="coin-total">0／1</span></button></div>
+    </nav>
+    <p id="save-status" role="status"></p>
   </main>
+  <dialog id="plan-dialog" aria-labelledby="plan-title">
+    <header class="panel-heading"><div><p class="eyebrow">第三章・茶園振興計畫</p><h2 id="plan-title" tabindex="-1">替下一雙手，留一個位置</h2></div><button type="button" id="close-plan" aria-label="暫離計畫，保留選擇">×</button></header>
+    <p class="plan-intro">預算有限，先選擇你想推動的方案。可以保留經費，留待之後調整。</p>
+    <div class="plan-layout"><div id="plan-options" class="plan-options" role="group" aria-label="選擇振興方案"></div><aside class="plan-preview" aria-labelledby="preview-title"><h3 id="preview-title">影響預覽</h3><p class="budget">可用預算 <strong>100</strong><br>剩餘 <strong id="remaining">100</strong></p><div id="metrics"></div><p class="fine-print">預算與指標為遊戲設定，用來比較方案取捨。</p></aside></div>
+    <p id="plan-message" role="status"></p>
+    <footer class="plan-footer"><span id="selected-summary">尚未選擇方案</span><button type="button" id="confirm-plan" disabled>把計畫交給阿仁伯</button></footer>
+  </dialog>
+  <dialog id="book-dialog" aria-labelledby="book-title"><header class="panel-heading"><h2 id="book-title" tabindex="-1">故事紀錄</h2><button type="button" id="close-book" aria-label="關閉紀錄">×</button></header><div id="book-content"></div></dialog>
+  <dialog id="reward-dialog" aria-labelledby="reward-title"><h2 id="reward-title">獲得紀念幣</h2><p>第三章・留得住的手藝</p><img src="assets/craft-heir.png" width="192" height="192" alt="傳藝人紀念幣"><h3>傳藝人</h3><p>替願意學習的人，留一個位置。</p><p id="reward-save-status" role="status"></p><button type="button" id="accept-reward">繼續</button></dialog>
+  <noscript><p class="no-script">這段故事需要啟用 JavaScript。<a href="../../index.html">返回茶鄉</a></p></noscript>
 </body>
 </html>
