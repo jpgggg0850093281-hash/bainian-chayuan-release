@@ -13,10 +13,10 @@
     { id: "cooperation", title: "地方合作", cost: 30, summary: "串聯鄰近茶農與茶行，共享人力及學習機會。", effect: [10, 10, 25], response: "一家茶園做不到的事，可以一起做。但誰出人、誰帶學徒，都得先說好，合作才走得久。", action: "邀鄰近茶農與茶行，討論共享人力和帶學徒的安排" },
   ];
   const intro = [
-    ["青禾", "水路恢復了，茶樹也有精神了。阿仁伯，今天怎麼只有您一個人在整理茶？"],
-    ["阿仁伯", "以前這個時候，工坊裡總有好幾雙手。現在大家年紀大了，年輕人也多半到外地工作。"],
-    ["青禾", "那我們多找幾個人，或添一台機器，是不是就能幫上忙？"],
-    ["阿仁伯", "能幫忙。但我擔心的，還有那些來不及教出去的手藝。茶葉會變，天氣會變，光記下步驟，還不夠。"],
+    ["阿仁伯", "這幾年，年輕人一個個到外地工作，工坊裡的人手愈來愈少。我擔心，再過幾年，這門製茶的手藝就沒有人接下去了。"],
+    ["青禾", "阿仁伯，您是在擔心，人才外流之後，手藝也會跟著慢慢失傳嗎？"],
+    ["阿仁伯", "是啊。會做的人漸漸老了，想學的人卻不一定能留下。我一直在想，有什麼方法，能讓年輕人回來，也讓這份手藝繼續傳下去？"],
+    ["青禾", "那我們一起想想辦法，好不好？先了解大家需要什麼，再決定怎麼做。"],
     ["阿仁伯", "妳先看看茶寮留下的三份資料。聽聽想回來的人怎麼想，也看看工坊真正缺什麼，再來一起做打算。"],
   ];
   const clues = [
@@ -39,7 +39,14 @@
     const metrics = [40, 30, 40].map((base, i) => Math.min(100, base + chosen.reduce((sum, plan) => sum + plan.effect[i], 0)));
     return { cost, remaining: budget - cost, metrics, chosen };
   }
-  function initial() { return { phase: "intro", index: 0, read: [], selected: [], earned: false }; }
+  function initial() { return { phase: "arrival", index: 0, read: [], selected: [], earned: false }; }
+  function projection(width, height, place = "courtyard") {
+    const scale = Math.max(1, Math.ceil(Math.max(width / 480, height / 270)));
+    const centerX = place === "workshop" ? 173 : 209;
+    const left = Math.round(Math.min(0, Math.max(width - 480 * scale, width / 2 - centerX * scale)));
+    const top = Math.round(Math.min(0, Math.max(height - 270 * scale, height * .68 - 208 * scale)));
+    return { scale, left, top, width: 480 * scale, height: 270 * scale };
+  }
   function ending(selected) {
     const chosen = totals(selected).chosen;
     return [
@@ -56,7 +63,7 @@
     state.earned = earned;
     state.read = clues.map(clue => clue.id).filter(id => Array.isArray(raw.read) && raw.read.includes(id));
     for (const plan of plans) if (Array.isArray(raw.selected) && raw.selected.includes(plan.id) && totals([...state.selected, plan.id]).cost <= budget) state.selected.push(plan.id);
-    state.phase = ["intro", "explore", "planning", "ending", "reward", "complete"].includes(raw.phase) ? raw.phase : "intro";
+    state.phase = ["arrival", "meet", "intro", "explore", "planning", "ending", "reward", "complete"].includes(raw.phase) ? raw.phase : "arrival";
     // Older chapter demos saved a completion flag without investigation data.
     if (earned && state.phase === "complete") return state;
     if (["planning", "ending", "reward", "complete"].includes(state.phase) && state.read.length !== clues.length) state.phase = "explore";
@@ -72,5 +79,5 @@
     if (totals(next).cost > budget) return false;
     state.selected = next; return true;
   }
-  return { budget, plans, intro, clues, totals, initial, normalize, toggle, ending };
+  return { budget, plans, intro, clues, totals, initial, normalize, toggle, ending, projection };
 });

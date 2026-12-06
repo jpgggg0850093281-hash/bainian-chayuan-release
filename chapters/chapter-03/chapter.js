@@ -3,7 +3,7 @@
   const S = window.CraftStory;
   const $ = selector => document.querySelector(selector);
   const completionKey = "bainian-chapter-03";
-  const checkpointKey = "bainian-chapter-03-story-v1";
+  const checkpointKey = "bainian-chapter-03-story-v2";
   let state = S.initial(), storageAvailable = true, viewingClue = null, weather = "morning", sceneImages;
   const panel = $("#chapter-panel"), content = $("#chapter-content"), actions = $("#chapter-actions");
   const planDialog = $("#plan-dialog"), bookDialog = $("#book-dialog"), rewardDialog = $("#reward-dialog");
@@ -13,7 +13,7 @@
     let raw;
     try { raw = JSON.parse(localStorage.getItem(checkpointKey)); } catch { raw = null; }
     state = S.normalize(raw, earned);
-    if (!raw && earned) state.phase = "complete";
+    // The new entrance starts a fresh visit; the old v1 checkpoint is retained.
   } catch { storageAvailable = false; storageWarning(); }
   function save() {
     try { localStorage.setItem(checkpointKey, JSON.stringify(state)); storageAvailable = true; $("#save-status").textContent = ""; }
@@ -39,12 +39,26 @@
   }
   function setPhase(phase) { state.phase = phase; state.index = 0; viewingClue = null; save(); render(); }
   function render() {
-    save(); renderTargets();
+    save();
+    $("#game").dataset.place = state.phase === "arrival" ? "courtyard" : "workshop";
+    resize(); drawScene(); renderTargets();
+    if (state.phase === "arrival") {
+      show("目前任務", "茶寮旁的製茶工坊亮著燈。去找阿仁伯，看看今天有沒有能幫上忙的事。", "第三章・留得住的手藝");
+      action("前往製茶工坊", () => setPhase("meet"), true);
+      return;
+    }
+    if (state.phase === "meet") {
+      show("目前任務", "阿仁伯正在工坊前整理茶葉，看起來有些心事。點選他，聽聽他想說什麼。", "製茶工坊前");
+      action("與阿仁伯交談", () => setPhase("intro"), true);
+      action("返回茶鄉石路", () => setPhase("arrival"));
+      return;
+    }
     if (state.phase === "intro" || state.phase === "ending") {
       const lines = state.phase === "intro" ? S.intro : S.ending(state.selected);
       const [speaker, line] = lines[state.index];
       show(speaker, line, `${state.phase === "intro" ? "留得住的手藝" : "一份留人的計畫"}　${state.index + 1}／${lines.length}`);
       if (state.index > 0) action("上一句", () => { state.index--; render(); });
+      if (state.phase === "intro" && state.index === 0) action("返回工坊前", () => setPhase("meet"));
       action(state.index === lines.length - 1 ? (state.phase === "intro" ? "去看看茶寮的資料" : "接下傳承的心意") : "繼續", () => {
         if (state.index < lines.length - 1) { state.index++; render(); }
         else setPhase(state.phase === "intro" ? "explore" : "reward");
@@ -89,8 +103,16 @@
     }, true);
   }
   function renderTargets() {
-    const targets = $("#scene-targets"); targets.replaceChildren(); targets.hidden = state.phase !== "explore";
-    if (!targets.hidden) for (const clue of S.clues) {
+    const targets = $("#scene-targets"); targets.replaceChildren();
+    targets.hidden = !["arrival", "meet", "explore"].includes(state.phase);
+    targets.classList.toggle("place-targets", state.phase !== "explore");
+    if (state.phase === "arrival" || state.phase === "meet") {
+      const button = node("button", state.phase === "arrival" ? "製茶工坊" : "阿仁伯");
+      button.type = "button"; button.className = "place-target";
+      button.dataset.point = state.phase === "arrival" ? "workshop" : "uncle";
+      button.addEventListener("click", () => setPhase(state.phase === "arrival" ? "meet" : "intro"));
+      targets.append(button); positionTargets();
+    } else if (!targets.hidden) for (const clue of S.clues) {
       const button = node("button", clue.title); button.type = "button"; button.dataset.read = String(state.read.includes(clue.id));
       button.addEventListener("click", () => openClue(clue.id)); targets.append(button);
     }
@@ -141,7 +163,8 @@
   }
   $("#story-book").addEventListener("click", () => {
     openBook("留得住的手藝・故事紀錄"); const body = $("#book-content");
-    const reached = state.phase === "intro" ? state.index + 1 : S.intro.length;
+    const reached = ["arrival", "meet"].includes(state.phase) ? 0 : state.phase === "intro" ? state.index + 1 : S.intro.length;
+    if (!reached) body.append(node("p", "先前往製茶工坊，和阿仁伯交談，展開這一章的故事。"));
     S.intro.slice(0, reached).forEach(([speaker, line]) => body.append(node("p", `${speaker}：${line}`)));
     for (const clue of S.clues.filter(clue => state.read.includes(clue.id))) { body.append(node("h3", clue.title)); clue.lines.forEach(([speaker, line]) => body.append(node("p", `${speaker}：${line}`))); }
     if (["ending", "reward", "complete"].includes(state.phase) && state.selected.length) {
@@ -179,21 +202,34 @@
   document.querySelectorAll("[data-weather]").forEach(button => button.addEventListener("click", () => {
     weather = button.dataset.weather; document.querySelectorAll("[data-weather]").forEach(item => item.setAttribute("aria-pressed", String(item === button))); drawScene();
   }));
-  // Approved 480×270 grid, 32×48 sprites, fixed feet anchors on y=224.
+  // Approved 480×270 grid, 32×48 sprites, fixed feet anchors on y=208.
   function drawScene() {
     if (!sceneImages) return;
     const canvas = $("#scene"), ctx = canvas.getContext("2d"), [background, player, uncle] = sceneImages;
-    ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, 480, 270); ctx.drawImage(background, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    const shift = state.phase === "arrival" ? 0 : -36;
+    // One shared foot baseline; moving between locations is a static scene cut.
+    ctx.clearRect(0, 0, 480, 270); ctx.drawImage(background, 0, 0);
     ctx.fillStyle = "#101e1880";
-    ctx.beginPath(); ctx.ellipse(186, 224, 10, 2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(232, 224, 10, 2, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.drawImage(player, 186 - 16, 224 - 47, 32, 48); ctx.drawImage(uncle, 232 - 16, 224 - 47, 32, 48);
+    for (const x of [186 + shift, 232 + shift]) { ctx.beginPath(); ctx.ellipse(x, 208, 10, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.drawImage(player, 186 + shift - 16, 208 - 47, 32, 48); ctx.drawImage(uncle, 232 + shift - 16, 208 - 47, 32, 48);
     if (weather !== "morning") { ctx.fillStyle = weather === "dusk" ? "#3d285746" : "#19394340"; ctx.fillRect(0, 0, 480, 270); }
   }
   function resize() {
-    const mobile = matchMedia("(max-width:760px)").matches;
-    const scale = Math.max(1, Math.floor(Math.min(innerWidth / 480, (innerHeight - (mobile ? 70 : 0)) / 270)));
-    const canvas = $("#scene"); canvas.style.width = `${480 * scale}px`; canvas.style.height = `${270 * scale}px`;
+    const game = $("#game"), canvas = $("#scene");
+    const p = S.projection(game.clientWidth, game.clientHeight, state.phase === "arrival" ? "courtyard" : "workshop");
+    Object.assign(canvas.style, { width: `${p.width}px`, height: `${p.height}px`, left: `${p.left}px`, top: `${p.top}px` });
+    positionTargets();
+  }
+  function positionTargets() {
+    const game = $("#game");
+    const p = S.projection(game.clientWidth, game.clientHeight, state.phase === "arrival" ? "courtyard" : "workshop");
+    document.querySelectorAll(".place-target").forEach(button => {
+      const point = button.dataset.point === "workshop" ? [165, 145] : [196, 145];
+      const edge = Math.min(90, game.clientWidth / 3);
+      button.style.left = `${Math.max(edge, Math.min(game.clientWidth - edge, p.left + point[0] * p.scale))}px`;
+      button.style.top = `${Math.max(180, Math.min(game.clientHeight - 170, p.top + point[1] * p.scale))}px`;
+    });
   }
   async function startScene() {
     try {
@@ -201,5 +237,9 @@
       resize(); drawScene(); $("#loading").hidden = true; render();
     } catch { $("#loading").textContent = "場景未能載入。可以繼續閱讀故事，或重新整理再試。"; render(); }
   }
-  addEventListener("resize", resize); void startScene();
+  function fitToolbar() {
+    $("#game").style.setProperty("--toolbar-height", `${Math.ceil($(".scene-controls").getBoundingClientRect().height)}px`);
+  }
+  new ResizeObserver(fitToolbar).observe($(".scene-controls"));
+  addEventListener("resize", resize); fitToolbar(); void startScene();
 })();

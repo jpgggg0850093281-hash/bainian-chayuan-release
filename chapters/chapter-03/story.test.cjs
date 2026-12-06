@@ -7,6 +7,22 @@ const S = require('./story.js');
 let count = 0;
 function check(name, run) { run(); count++; console.log('PASS ' + name); }
 const allRead = S.clues.map(clue => clue.id);
+check('a new visit starts at the workshop entrance, before talking', () => {
+  assert.equal(S.initial().phase, 'arrival');
+  assert.equal(S.normalize({phase:'meet'}).phase, 'meet');
+});
+for (const [width,height] of [[853,844],[1280,900],[390,844],[320,568],[844,390]]) {
+  check(`full-screen coverage and shared ground at ${width}x${height}`, () => {
+    for (const place of ['courtyard','workshop']) {
+      const p = S.projection(width,height,place);
+      assert.ok(Number.isInteger(p.scale));
+      assert.ok(p.left <= 0 && p.top <= 0);
+      assert.ok(p.left+p.width >= width && p.top+p.height >= height);
+      const shift = place === 'workshop' ? -36 : 0;
+      for (const x of [186+shift,232+shift]) assert.ok(p.left+x*p.scale > 0 && p.left+x*p.scale < width);
+    }
+  });
+}
 check('a checkpoint cannot grant an unearned coin', () => {
   assert.equal(S.normalize({ earned: true }).earned, false);
   assert.equal(S.normalize({ phase: 'complete', read: allRead, selected: ['training'] }).phase, 'reward');
