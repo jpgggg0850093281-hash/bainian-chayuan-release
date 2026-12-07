@@ -1,0 +1,91 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "geometry": {
+    "map": {
+      "panel": {
+        "x": 58,
+        "y": 244,
+        "width": 1120,
+        "height": 558,
+        "top": 244,
+        "right": 1178,
+        "bottom": 802,
+        "left": 58
+      },
+      "gap": 28,
+      "overflow": 0,
+      "images": true,
+      "outside": []
+    },
+    "dialogue": {
+      "panel": {
+        "x": 58,
+        "y": 244,
+        "width": 1120,
+        "height": 558,
+        "top": 244,
+        "right": 1178,
+        "bottom": 802,
+        "left": 58
+      },
+      "gap": 28,
+      "overflow": 0,
+      "images": true,
+      "outside": []
+    },
+    "notebook": {
+      "panel": {
+        "x": 58,
+        "y": 244,
+        "width": 1120,
+        "height": 558,
+        "top": 244,
+        "right": 1178,
+        "bottom": 802,
+        "left": 58
+      },
+      "gap": 28,
+      "overflow": 0,
+      "images": true,
+      "outside": []
+    },
+    "meeting": {
+      "panel": {
+        "x": 58,
+        "y": 244,
+        "width": 1120,
+        "height": 558,
+        "top": 244,
+        "right": 1178,
+        "bottom": 802,
+        "left": 58
+      },
+      "gap": 28,
+      "overflow": 0,
+      "images": true,
+      "outside": []
+    },
+    "result": {
+      "panel": {
+        "x": 58,
+        "y": 244,
+        "width": 1120,
+        "height": 558,
+        "top": 244,
+        "right": 1178,
+        "bottom": 802,
+        "left": 58
+      },
+      "gap": 28,
+      "overflow": 0,
+      "images": true,
+      "outside": []
+    }
+  },
+  "portraitOptionGap": 24,
+  "verified": "five interviews; two follow-ups; notebook categories; reason limit; all four endings award same badge; reset",
+  "runtimeErrors": []
+}
