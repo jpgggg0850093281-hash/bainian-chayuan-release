@@ -37,7 +37,7 @@ function hearing(){if(!setView('hearing'))return;stage.innerHTML=host(0,true)+`<
 }
 function result(){
  if(!submitted){badge();return}setView('result');
- stage.innerHTML=header(`你的決議｜${plans[plan][0]}. ${plans[plan][1]}`,actionButton('重新思考','reconsider')+actionButton('回地圖','back-map'))+`<div class="reaction-grid">${people.map((p,i)=>`<article class="reaction">${portrait(i,140)}<h3>${letters[i]}・${p.role}</h3><p>${reactions[plan][i]}</p></article>`).join('')}</div><div class="closing"><div class="badge-symbol" aria-label="公共參與徽章示意"><span>茶</span></div><p><strong>${claimed?'已獲得徽章・公共參與者':'完成五方訪談・公共參與者'}</strong>旁白：每個方案都有人得利、有人承擔。<br>環評的意義，是把影響攤開來討論。</p><div class="reward-action">${claimed?actionButton('查看徽章','view-badge'):actionButton('獲得徽章','claim-reward',false,true)}</div></div><p class="result-note">引用理由：${[...reasons].map(i=>letters[i]+'・'+people[i].role).join('、')}。各方反應為劇情模擬；四個方案都可點擊按鈕領取同一徽章。</p>`;
+ stage.innerHTML=header(`你的決議｜${plans[plan][0]}. ${plans[plan][1]}`,actionButton('重新思考','reconsider')+actionButton('回地圖','back-map'))+`<div class="reaction-grid">${people.map((p,i)=>`<article class="reaction">${portrait(i,140)}<h3>${letters[i]}・${p.role}</h3><p>${reactions[plan][i]}</p></article>`).join('')}</div><div class="closing"><div class="badge-symbol" aria-label="公共參與徽章示意"><img src="assets/badges/ch05-shore-guard/front.png" alt="第五章護岸人徽章：土壤、根系與水流"></div><p><strong>${claimed?'已獲得徽章・護岸人':'完成五方訪談・護岸人'}</strong>旁白：每個方案都有人得利、有人承擔。<br>環評的意義，是把影響攤開來討論。</p><div class="reward-action">${claimed?actionButton('查看徽章','view-badge'):actionButton('獲得徽章','claim-reward',false,true)}</div></div><p class="result-note">引用理由：${[...reasons].map(i=>letters[i]+'・'+people[i].role).join('、')}。各方反應為劇情模擬；四個方案都可點擊按鈕領取同一徽章。</p>`;
  stage.querySelector('#back-map').onclick=mapView;stage.querySelector('#reconsider').onclick=hearing;
  stage.querySelector('#claim-reward')?.addEventListener('click',claimReward);stage.querySelector('#view-badge')?.addEventListener('click',()=>showReward());update();fitPanel();focusHeading();
 }
@@ -48,7 +48,7 @@ function claimReward(){
 function showReward(persisted){
  if(!claimed)return;
  let dialog=document.querySelector('#reward-dialog');
- if(!dialog){dialog=document.createElement('dialog');dialog.id='reward-dialog';dialog.setAttribute('aria-labelledby','reward-title');dialog.innerHTML='<h2 id="reward-title">獲得徽章</h2><div class="badge-symbol"><span>茶</span></div><h3>公共參與者</h3><p>你聽見了五方的聲音，<br>也為自己的選擇提出理由。</p><p id="reward-save-status" role="status"></p><button id="accept-reward" autofocus>繼續</button>';document.body.append(dialog);dialog.querySelector('#accept-reward').onclick=()=>dialog.close()}
+ if(!dialog){dialog=document.createElement('dialog');dialog.id='reward-dialog';dialog.setAttribute('aria-labelledby','reward-title');dialog.innerHTML='<h2 id="reward-title">獲得徽章</h2><div class="badge-symbol"><img src="assets/badges/ch05-shore-guard/front.png" alt="第五章護岸人徽章：土壤、根系與水流"></div><h3>護岸人</h3><p>你聽見了五方的聲音，<br>也為自己的選擇提出理由。</p><p id="reward-save-status" role="status"></p><button id="accept-reward" autofocus>繼續</button>';document.body.append(dialog);dialog.querySelector('#accept-reward').onclick=()=>dialog.close()}
  if(persisted===undefined){try{persisted=JSON.parse(localStorage.getItem(storageKey)||'{}').claimed===true}catch{persisted=false}}
  dialog.querySelector('#reward-save-status').textContent=persisted?'已收進紀念幣收藏。':'已在本次遊玩領取。';
  if(!dialog.open)dialog.showModal();
@@ -57,7 +57,7 @@ function badge(){
  if(claimed){showReward();return}
  if(visited.size<5){notify(`已完成 ${visited.size}/5 方訪談。聽完五方意見、參與公聽會後，即可點擊「獲得徽章」領取。`);return}
  if(submitted){result();return}
- setView('badge');stage.innerHTML=header('已完成五方訪談',actionButton('前往公聽會','open-hearing')+actionButton('回地圖','back-map'))+'<div class="badge-celebration"><div class="badge-symbol"><span>茶</span></div><h3>公共參與者・待領取</h3><p>你已聽見五方的聲音。<br>參與公聽會後，點擊「獲得徽章」收進收藏。</p></div>';
+ setView('badge');stage.innerHTML=header('已完成五方訪談',actionButton('前往公聽會','open-hearing')+actionButton('回地圖','back-map'))+'<div class="badge-celebration"><div class="badge-symbol"><img src="assets/badges/ch05-shore-guard/front.png" alt="第五章護岸人徽章：土壤、根系與水流"></div><h3>護岸人・待領取</h3><p>你已聽見五方的聲音。<br>參與公聽會後，點擊「獲得徽章」收進收藏。</p></div>';
  stage.querySelector('#back-map').onclick=mapView;stage.querySelector('#open-hearing').onclick=hearing;
 }
 function story(){const overlay=document.createElement('section');overlay.className='story-dialog';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','第五章故事');overlay.innerHTML=`<button class="close-story" aria-label="關閉故事">×</button><h2>第五章・茶鄉的抉擇</h2><p>垃圾需要去處，茶鄉也需要被理解。<br>你是環評見習記錄員青禾，先聽五方立場，再提出有理由的選擇。</p><p>點選地圖 A～E → 前往訪談 → 追問並收卡 → 查看筆記本 → 參與公聽會。</p><p class="small-copy">角色與台詞為教學改編，不呈現真實案最新審查結論。四項環評面向都需要客觀資料；不能由遊戲選擇代替法定審查。</p><a href="https://oaout.moenv.gov.tw/law/LawContent.aspx?id=FL016236" target="_blank" rel="noopener">環境影響評估法</a><button id="restart-all">重新開始本章</button>`;document.querySelector('main').append(overlay);overlay.querySelector('.close-story').onclick=()=>overlay.remove();overlay.querySelector('#restart-all').onclick=()=>{visited.clear();answers={};reasons.clear();plan=-1;submitted=false;claimed=false;save();overlay.remove();mapView()};overlay.querySelector('.close-story').focus()}
