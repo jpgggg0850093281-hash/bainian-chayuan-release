@@ -1,10 +1,31 @@
 {
   "npc-abcde-original.png": {
-    "sourceSize": [1774, 887],
+    "sourceSize": [
+      1774,
+      887
+    ],
     "use": "沿用已展示的五人物原圖；CSS 視窗顯示，不改寫原檔",
-    "portraitRegion": {"top": 138, "height": 712},
-    "displayHeights": {"destination": 292, "interview": 240, "notebook": 132, "result": 140},
+    "portraitRegion": {
+      "top": 138,
+      "height": 712
+    },
+    "displayHeights": {
+      "destination": 292,
+      "interview": 240,
+      "notebook": 132,
+      "result": 140
+    },
     "sha256": "DDD5396B586A8FDEB2589524F42309D99ACADC3D85377AD2C7ABBA811949369B",
     "pixelize": "不執行：沿用原圖顯示，避免量化或縮圖造成細節流失"
+  },
+  "badges/ch05-shore-guard/front.png": {
+    "source": "assets/badges/ch05-shore-guard/front.png",
+    "sourceSize": [
+      444,
+      444
+    ],
+    "name": "護岸人",
+    "use": "使用者已製作的第五章徽章原圖，直接複製，不重畫或量化",
+    "sha256": "8bd65869d1810f98f7f674f807e4118f6b83872c21b4b4c2b0fa290e467f7031"
   }
 }
