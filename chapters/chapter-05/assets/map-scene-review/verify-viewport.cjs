@@ -11,5 +11,5 @@ const {pathToFileURL}=require('node:url'),path=require('node:path'),fs=require('
   if(width===1280&&height===720)await page.screenshot({path:path.join(__dirname,'viewport-1280x720.png')});
   results.push({width,height,geometry,content});
  }
- await page.locator('#claim-reward').click();assert(await page.locator('#reward-dialog').isVisible());await page.locator('#accept-reward').click();fs.writeFileSync(path.join(__dirname,'viewport-verification.json'),JSON.stringify(results,null,2));console.log('PASS: whole game fits 4 viewport sizes without page scrolling; scaled interviews, results and manual badge claim work.');
+ await page.locator('#claim-reward').click();await page.locator('.badge-award').waitFor({state:'visible'});assert(await page.locator('.badge-award').isVisible());await page.locator('.badge-award__accept').click();await page.locator('.badge-award').waitFor({state:'hidden'});fs.writeFileSync(path.join(__dirname,'viewport-verification.json'),JSON.stringify(results,null,2));console.log('PASS: whole game fits 4 viewport sizes without page scrolling; scaled interviews, results and manual badge claim work.');
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

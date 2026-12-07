@@ -43,15 +43,11 @@ function result(){
 }
 function claimReward(){
  if(claimed||!submitted||visited.size!==5)return;
- claimed=true;const persisted=save();update();result();showReward(persisted);
+ claimed=true;save();update();result();showReward();
 }
-function showReward(persisted){
+function showReward(){
  if(!claimed)return;
- let dialog=document.querySelector('#reward-dialog');
- if(!dialog){dialog=document.createElement('dialog');dialog.id='reward-dialog';dialog.setAttribute('aria-labelledby','reward-title');dialog.innerHTML='<h2 id="reward-title">獲得徽章</h2><div class="badge-symbol"><img src="assets/badges/ch05-shore-guard/front.png" alt="第五章護岸人徽章：土壤、根系與水流"></div><h3>護岸人</h3><p>你聽見了五方的聲音，<br>也為自己的選擇提出理由。</p><p id="reward-save-status" role="status"></p><button id="accept-reward" autofocus>繼續</button>';document.body.append(dialog);dialog.querySelector('#accept-reward').onclick=()=>dialog.close()}
- if(persisted===undefined){try{persisted=JSON.parse(localStorage.getItem(storageKey)||'{}').claimed===true}catch{persisted=false}}
- dialog.querySelector('#reward-save-status').textContent=persisted?'已收進紀念幣收藏。':'已在本次遊玩領取。';
- if(!dialog.open)dialog.showModal();
+ window.showBadgeAward(5);
 }
 function badge(){
  if(claimed){showReward();return}
