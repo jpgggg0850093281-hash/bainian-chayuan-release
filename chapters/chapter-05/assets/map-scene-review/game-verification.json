@@ -69,7 +69,11 @@
     "four notebook categories and keyboard tabs",
     "five interview gate",
     "two reason limit",
-    "all four outcomes award same badge",
+    "all four outcomes offer manual claim",
+    "legacy progress stays unclaimed",
+    "claim button and reward dialog",
+    "claim persists without duplicates",
+    "compact dialogue",
     "restart"
   ],
   "runtimeErrors": []
