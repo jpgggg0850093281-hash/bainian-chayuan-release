@@ -27,5 +27,26 @@
     "name": "護岸人",
     "use": "使用者已製作的第五章徽章原圖，直接複製，不重畫或量化",
     "sha256": "8bd65869d1810f98f7f674f807e4118f6b83872c21b4b4c2b0fa290e467f7031"
+  },
+  "badges/ch05-shore-guard/sprite.png": {
+    "source": "assets/badges/ch05-shore-guard/sprite.png",
+    "sourceSize": [
+      2664,
+      444
+    ],
+    "frameSize": [
+      444,
+      444
+    ],
+    "angles": [
+      0,
+      60,
+      120,
+      180,
+      240,
+      300
+    ],
+    "use": "沿用使用者六方向原圖集，不重畫或量化",
+    "sha256": "4154186f221dbd5b78ff708825cd57e91b4291d2b7ffd9d3149993eaa0359c8b"
   }
 }
