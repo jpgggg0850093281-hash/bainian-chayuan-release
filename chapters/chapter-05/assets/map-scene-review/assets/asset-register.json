@@ -1,0 +1,10 @@
+{
+  "npc-abcde-original.png": {
+    "sourceSize": [1774, 887],
+    "use": "沿用已展示的五人物原圖；CSS 視窗顯示，不改寫原檔",
+    "portraitRegion": {"top": 138, "height": 712},
+    "displayHeights": {"destination": 292, "interview": 240, "notebook": 132, "result": 140},
+    "sha256": "DDD5396B586A8FDEB2589524F42309D99ACADC3D85377AD2C7ABBA811949369B",
+    "pixelize": "不執行：沿用原圖顯示，避免量化或縮圖造成細節流失"
+  }
+}

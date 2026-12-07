@@ -1,0 +1,3 @@
+/* Fit the approved 1280×900 composition inside the browser without page scrolling. */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+main{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--game-scale,1));transform-origin:center center}

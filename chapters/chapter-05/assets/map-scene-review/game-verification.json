@@ -1,0 +1,80 @@
+{
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "geometry": {
+    "game-01-destination": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "game-02-interview": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "game-03-reply": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "game-04-opinion-card": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "game-05-map-complete": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "game-06-notebook": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "game-07-hearing": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "game-08-result": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "outcome-0": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "outcome-2": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    },
+    "outcome-3": {
+      "overflow": 0,
+      "outside": [],
+      "images": true
+    }
+  },
+  "checks": [
+    "five portraits",
+    "ten follow-ups",
+    "save/return",
+    "no duplicate card",
+    "persistent progress",
+    "four notebook categories and keyboard tabs",
+    "five interview gate",
+    "two reason limit",
+    "all four outcomes offer manual claim",
+    "legacy progress stays unclaimed",
+    "claim button and reward dialog",
+    "claim persists without duplicates",
+    "compact dialogue",
+    "restart"
+  ],
+  "runtimeErrors": []
+}

@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"art:pixelize":"node tools/pixel-art.js pixelize","art:check":"node tools/pixel-art.js check","verify":"node verify-review.cjs"}}
