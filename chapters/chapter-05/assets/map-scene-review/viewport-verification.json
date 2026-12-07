@@ -1,0 +1,70 @@
+[
+  {
+    "width": 1280,
+    "height": 900,
+    "geometry": {
+      "left": 0,
+      "top": 0,
+      "right": 1280,
+      "bottom": 900,
+      "docWidth": 1280,
+      "docHeight": 900
+    },
+    "content": {
+      "overflow": 0,
+      "contentBottom": 780,
+      "panelBottom": 802
+    }
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "geometry": {
+      "left": 128,
+      "top": 0,
+      "right": 1152,
+      "bottom": 720,
+      "docWidth": 1280,
+      "docHeight": 720
+    },
+    "content": {
+      "overflow": 0,
+      "contentBottom": 624,
+      "panelBottom": 641.6000213623047
+    }
+  },
+  {
+    "width": 1024,
+    "height": 650,
+    "geometry": {
+      "left": 49.77777099609375,
+      "top": 0,
+      "right": 974.2222290039062,
+      "bottom": 650,
+      "docWidth": 1024,
+      "docHeight": 650
+    },
+    "content": {
+      "overflow": 0,
+      "contentBottom": 563.3333129882812,
+      "panelBottom": 579.2222290039062
+    }
+  },
+  {
+    "width": 785,
+    "height": 757,
+    "geometry": {
+      "left": 0,
+      "top": 102.5234375,
+      "right": 785,
+      "bottom": 654.4765625,
+      "docWidth": 785,
+      "docHeight": 757
+    },
+    "content": {
+      "overflow": 0,
+      "contentBottom": 580.8828125,
+      "panelBottom": 594.375
+    }
+  }
+]

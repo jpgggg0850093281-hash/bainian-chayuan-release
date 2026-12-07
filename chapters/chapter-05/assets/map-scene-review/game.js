@@ -20,7 +20,7 @@ function focusHeading(){stage.querySelector('h2')?.focus({preventScroll:true})}
 // Fit short conversations to their content while preserving the bottom anchor and NPC size.
 function fitPanel(){
  const content=stage.querySelector('.dialog-content'),hostBox=stage.querySelector('.game-host'),note=stage.querySelector('.game-footnote');
- if(!content){const last=stage.querySelector('.result-note');if(!last)return;const height=Math.min(558,Math.max(430,Math.ceil(last.getBoundingClientRect().bottom-stage.getBoundingClientRect().top+22)));for(const box of [stage,document.querySelector('.dialog-frame')]){box.style.height=height+'px';box.style.top=(802-height)+'px'}return}
+ if(!content){const last=stage.querySelector('.result-note');if(!last)return;const height=Math.min(558,Math.max(430,Math.ceil(last.offsetTop+last.offsetHeight+22)));for(const box of [stage,document.querySelector('.dialog-frame')]){box.style.height=height+'px';box.style.top=(802-height)+'px'}return}
  const height=Math.min(558,Math.ceil(Math.max(430,content.scrollHeight+44+(note?note.offsetHeight+18:0),(hostBox?.offsetHeight||0)+48)));
  for(const box of [stage,document.querySelector('.dialog-frame')]){box.style.height=height+'px';box.style.top=(802-height)+'px'}
 }
