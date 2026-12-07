@@ -1,0 +1,7 @@
+.game-music-control{position:fixed;z-index:30;left:12px;top:var(--game-music-top,12px);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:96px;padding:6px 10px;border:1px solid #cfac8a;background:#0a291a;color:#fff0c9;border-radius:0;font:16px/1.2 "Cubic 11",monospace;white-space:nowrap;cursor:pointer;box-shadow:none}
+.game-music-control[hidden]{display:none!important}
+.game-music-control:hover{background:#183b28}
+.game-music-control[aria-pressed="true"]{color:#ffe3a7;border-color:#e7c763}
+.game-music-control:focus-visible{outline:2px solid #fff1a9;outline-offset:3px}
+.game-music-control.game-music-control--inline{position:static;min-width:44px;width:44px;min-height:44px;flex:0 0 44px;padding:4px;margin-left:auto;font-size:22px}
+@media(max-width:560px){.game-music-control{font-size:14px;min-width:92px}}
