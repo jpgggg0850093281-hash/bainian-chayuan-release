@@ -7,6 +7,14 @@
 
 ## 變更紀錄
 
+### 2026-12-08 16:35（UTC+8）｜第一章紀念幣名稱移到標題下方
+
+- 作者／分支：IvanTsai（via Claude）／`fix/chapter-01-award-subtitle`
+- 改動：`index.html` 把「茶寮新手」移到「獲得紀念幣」標題下方；`style.css` 新增 `.coin-award__subtitle`（顏色與間距比照第二章徽章視窗），並更新 style.css 快取版本。
+- 原因：讓第一章紀念幣視窗的排版和第二章以後一致。
+- 測試：Playwright 1280×720 開啟第一章紀念幣視窗截圖確認，無錯誤。
+- 回復方式：revert 這個 PR。
+
 ### 2026-12-02 05:30（UTC+8）｜第二章：寬螢幕修水管全景不再切掉手輪
 
 - 作者／分支：IvanTsai／`fix/chapter-02-wide-view`

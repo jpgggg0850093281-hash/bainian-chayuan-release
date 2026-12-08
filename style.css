@@ -442,6 +442,7 @@ button:focus-visible { outline: 2px solid #fff1a9; outline-offset: 3px; }
 }
 .coin-award::backdrop { background: #08130ed9; }
 .coin-award h2, .coin-award p { margin: .45rem 0; }
+.coin-award .coin-award__subtitle { margin: .2rem 0 .8rem; color: #cfb881; }
 .coin-spin {
   width: min(100%, 36svh);
   margin-inline: auto;
